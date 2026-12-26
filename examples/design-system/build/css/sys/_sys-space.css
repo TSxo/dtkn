@@ -1,0 +1,12 @@
+:root {
+  --sys-space-xs: var(--ref-size-1);
+  --sys-space-sm: var(--ref-size-2);
+  --sys-space-md: var(--ref-size-4);
+  --sys-space-lg: var(--ref-size-6);
+  --sys-space-xl: var(--ref-size-8);
+
+  --sys-space-inset-control: var(--ref-size-3);
+  --sys-space-inset-card: var(--ref-size-6);
+
+  --sys-space-control-height: var(--ref-size-10);
+}

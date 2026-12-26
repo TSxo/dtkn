@@ -1,0 +1,37 @@
+/*
+ * A stylesheet that loads the built tokens. The order matters only for the
+ * compact density, which comes last so that it overrides the default.
+ */
+@import "./build/css/ref/_ref-color.css";
+@import "./build/css/ref/_ref-size.css";
+@import "./build/css/ref/_ref-typeface.css";
+@import "./build/css/ref/_ref-motion.css";
+
+@import "./build/css/sys/_sys-color.css";
+@import "./build/css/sys/_sys-shape.css";
+@import "./build/css/sys/_sys-space.css";
+@import "./build/css/sys/_sys-typography.css";
+@import "./build/css/sys/_sys-motion.css";
+
+@import "./build/css/themes/_compact.css";
+
+/* Follow the system, unless an element chooses a theme with data-theme. */
+:root {
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--sys-color-background);
+  color: var(--sys-color-text-default);
+  font-family: var(--sys-type-body-font-family);
+  font-size: var(--sys-type-body-font-size);
+  line-height: var(--sys-type-body-line-height);
+}

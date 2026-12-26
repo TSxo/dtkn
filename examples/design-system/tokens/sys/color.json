@@ -1,0 +1,21 @@
+{
+  "$description": "Color decisions that hold in every theme. The themes define the rest of sys.color.",
+  "sys": {
+    "gradient": {
+      "$type": "gradient",
+      "brand": {
+        "$value": [
+          { "color": "{ref.palette.brand}", "position": 0 },
+          { "color": "{ref.palette.blue.700}", "position": 1 }
+        ]
+      }
+    },
+    "color": {
+      "link": {
+        "$value": "{sys.color.accent.default}",
+        "$deprecated": "Use sys.color.accent.default.",
+        "$description": "Kept for products that have not moved to the accent tokens."
+      }
+    }
+  }
+}

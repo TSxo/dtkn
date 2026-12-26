@@ -1,0 +1,7 @@
+/target
+/result
+/.rumdl_cache
+/.local
+/.tmp
+/docs/book
+.DS_Store

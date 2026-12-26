@@ -1,0 +1,48 @@
+# Settings for dtkn. Run `dtkn build` to write the files below, or `dtkn check`
+# to look for problems. Paths are relative to this file.
+#
+# Every setting: https://tsxo.github.io/dtkn/configuration.html
+
+# The tokens to read.
+source = "tokens.resolver.json"
+
+# Every token, in the light theme.
+[[outputs]]
+path = "build/tokens.css"
+format = "css"
+
+# The dark theme's colors, for a page that sets data-theme="dark".
+[[outputs]]
+path = "build/dark.css"
+format = "css"
+selector = "[data-theme=dark]"
+inputs = { theme = "dark" }
+include = ["color"]
+
+# The same colors, for a page that sets no theme when the system is set to dark.
+[[outputs]]
+path = "build/dark-system.css"
+format = "css"
+selector = ":root:not([data-theme])"
+media = "(prefers-color-scheme: dark)"
+inputs = { theme = "dark" }
+include = ["color"]
+
+# The layers of the design system, starting with the most basic.
+[lint]
+tiers = ["palette", "color"]
+
+# Stop the build if a palette color refers to a theme color, or if one theme is
+# missing a color that the other has.
+[lint.rules]
+tier-order = "deny"
+incomplete-context = "deny"
+
+# Stop the build if text is too hard to read on its background, in any theme.
+[lint.rules.low-contrast]
+level = "deny"
+pairs = [
+  { foreground = "color.text", background = "color.background" },
+  { foreground = "color.text", background = "color.surface" },
+  { foreground = "color.on-accent", background = "color.accent" },
+]

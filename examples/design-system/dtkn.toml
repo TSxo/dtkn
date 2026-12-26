@@ -1,0 +1,127 @@
+# Run `dtkn build` in this directory. Paths are relative to this file.
+source = "tokens.resolver.json"
+
+# Reference tokens: the raw values, which are the same in every theme and
+# density.
+
+[[outputs]]
+path = "build/css/ref/_ref-color.css"
+format = "css"
+include = ["ref.palette"]
+
+[[outputs]]
+path = "build/css/ref/_ref-size.css"
+format = "css"
+include = ["ref.size", "ref.radius"]
+
+[[outputs]]
+path = "build/css/ref/_ref-typeface.css"
+format = "css"
+include = ["ref.font"]
+
+[[outputs]]
+path = "build/css/ref/_ref-motion.css"
+format = "css"
+include = ["ref.duration", "ref.easing"]
+
+# System tokens, which products use, in the comfortable density. Colors and
+# shadows have a light and a dark value, written with light-dark().
+
+[[outputs]]
+path = "build/css/sys/_sys-color.css"
+format = "css"
+inputs = { theme = { light = "light", dark = "dark" } }
+include = ["sys.color", "sys.gradient"]
+
+[[outputs]]
+path = "build/css/sys/_sys-shape.css"
+format = "css"
+inputs = { theme = { light = "light", dark = "dark" } }
+include = ["sys.border", "sys.shadow"]
+
+[[outputs]]
+path = "build/css/sys/_sys-space.css"
+format = "css"
+include = ["sys.space"]
+
+[[outputs]]
+path = "build/css/sys/_sys-typography.css"
+format = "css"
+include = ["sys.type"]
+
+[[outputs]]
+path = "build/css/sys/_sys-motion.css"
+format = "css"
+include = ["sys.motion"]
+
+# What changes in the compact density.
+
+[[outputs]]
+path = "build/css/themes/_compact.css"
+format = "css"
+selector = "[data-density=compact]"
+inputs = { density = "compact" }
+include = ["sys.space.inset", "sys.space.control-height"]
+
+# A Tailwind theme for light and dark, and every token of the light theme as
+# TypeScript and JSON.
+
+[[outputs]]
+path = "build/theme.css"
+format = "tailwind"
+inputs = { theme = { light = "light", dark = "dark" } }
+
+[outputs.namespaces]
+color = "sys.color"
+spacing = "sys.space"
+radius = "ref.radius"
+font = "ref.font.family"
+font-weight = "ref.font.weight"
+text = "sys.type"
+shadow = "sys.shadow"
+ease = "ref.easing"
+
+[[outputs]]
+path = "build/tokens.ts"
+format = "ts"
+
+[[outputs]]
+path = "build/tokens.json"
+format = "json"
+
+# The layers of the design system, starting with the most basic.
+[lint]
+tiers = ["ref", "sys"]
+
+# Stop the build if a reference token refers to a system token, a theme or
+# density is missing a token, a token refers to a deprecated one, or a key is
+# written twice.
+[lint.rules]
+tier-order = "deny"
+incomplete-context = "deny"
+deprecated-reference = "deny"
+duplicate-key = "deny"
+
+# System tokens must refer to other tokens. Shadows are the exception, because
+# no palette color is partly transparent.
+[lint.rules.raw-value]
+level = "deny"
+exclude = ["sys.shadow"]
+
+# Text must be readable on its background, in both themes.
+[lint.rules.low-contrast]
+level = "deny"
+pairs = [
+  { foreground = "sys.color.text.default", background = "sys.color.background" },
+  { foreground = "sys.color.text.default", background = "sys.color.surface.default" },
+  { foreground = "sys.color.text.default", background = "sys.color.surface.raised" },
+  { foreground = "sys.color.text.default", background = "sys.color.surface.sunken" },
+  { foreground = "sys.color.text.muted", background = "sys.color.surface.default" },
+  { foreground = "sys.color.text.inverse", background = "sys.color.text.default" },
+  { foreground = "sys.color.link", background = "sys.color.background" },
+  { foreground = "sys.color.accent.text", background = "sys.color.accent.default" },
+  { foreground = "sys.color.accent.text", background = "sys.color.accent.hover" },
+  { foreground = "sys.color.danger", background = "sys.color.background", large = true },
+  { foreground = "sys.color.success", background = "sys.color.background", large = true },
+  { foreground = "sys.color.warning", background = "sys.color.background", large = true },
+]

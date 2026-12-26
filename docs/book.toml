@@ -1,0 +1,11 @@
+[book]
+title = "dtkn"
+description = "Check, resolve, and export design tokens in the DTCG 2025.10 format"
+language = "en"
+src = "src"
+
+[output.html]
+# The path of the guide on GitHub Pages, which its 404 page needs.
+site-url = "/dtkn/"
+no-section-label = true
+git-repository-url = "https://github.com/TSxo/dtkn"

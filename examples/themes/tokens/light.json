@@ -1,0 +1,10 @@
+{
+  "color": {
+    "background": { "$value": "{palette.white}" },
+    "surface": { "$value": "{palette.gray.50}" },
+    "border": { "$value": "{palette.gray.200}" },
+    "text": { "$value": "{palette.gray.900}" },
+    "accent": { "$value": "{palette.blue.600}" },
+    "on-accent": { "$value": "{palette.white}" }
+  }
+}

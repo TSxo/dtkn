@@ -1,0 +1,47 @@
+name: Guide
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time. A running one finishes, so that the site is never
+# left half published.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Builds the guide and publishes it at https://tsxo.github.io/dtkn/. In the
+  # repository's settings, the source for Pages must be GitHub Actions.
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Build the guide
+        run: nix develop --command just docs
+
+      - name: Upload the guide
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/book
+
+      - name: Publish the guide
+        id: deployment
+        uses: actions/deploy-pages@v5

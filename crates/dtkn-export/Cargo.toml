@@ -1,0 +1,18 @@
+[package]
+name = "dtkn-export"
+description = "Write W3C design tokens (DTCG 2025.10) as CSS, Tailwind CSS themes, JavaScript, TypeScript, and JSON"
+keywords = ["design-tokens", "dtcg", "css", "tailwind", "typescript"]
+categories = ["web-programming", "encoding"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+dtkn.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

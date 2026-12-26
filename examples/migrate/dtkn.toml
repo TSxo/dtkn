@@ -1,0 +1,10 @@
+# Paths are relative to this file.
+source = "tokens.json"
+
+# Accept older values, such as "#0066ff" and "16px". To convert the file, run
+# `dtkn migrate tokens.json --write`. Then you can remove this setting.
+upgrade = true
+
+[[outputs]]
+path = "build/tokens.css"
+format = "css"

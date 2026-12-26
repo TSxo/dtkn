@@ -1,0 +1,7 @@
+/*
+ * Tailwind first, then the theme dtkn builds, whose @theme block adds to
+ * Tailwind's own. Classes such as bg-brand-500, p-gutter, rounded-card,
+ * font-display, and text-headline then use the tokens.
+ */
+@import "tailwindcss";
+@import "./build/theme.css";

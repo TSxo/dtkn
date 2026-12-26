@@ -1,0 +1,26 @@
+:root {
+  --sys-gradient-brand: var(--ref-palette-brand) 0%, var(--ref-palette-blue-700) 100%;
+
+  --sys-color-link: var(--sys-color-accent-default);
+  --sys-color-background: light-dark(var(--ref-palette-white), var(--ref-palette-gray-950));
+
+  --sys-color-surface-default: light-dark(var(--ref-palette-gray-50), var(--ref-palette-gray-900));
+  --sys-color-surface-raised: light-dark(var(--ref-palette-white), var(--ref-palette-gray-800));
+  --sys-color-surface-sunken: light-dark(var(--ref-palette-gray-100), var(--ref-palette-gray-950));
+
+  --sys-color-text-default: light-dark(var(--ref-palette-gray-900), var(--ref-palette-gray-50));
+  --sys-color-text-muted: light-dark(var(--ref-palette-gray-600), var(--ref-palette-gray-400));
+  --sys-color-text-inverse: light-dark(var(--ref-palette-white), var(--ref-palette-gray-950));
+
+  --sys-color-border-default: light-dark(var(--ref-palette-gray-200), var(--ref-palette-gray-800));
+  --sys-color-border-strong: light-dark(var(--ref-palette-gray-300), var(--ref-palette-gray-700));
+
+  --sys-color-accent-default: light-dark(var(--ref-palette-blue-600), var(--ref-palette-blue-400));
+  --sys-color-accent-hover: light-dark(var(--ref-palette-blue-700), var(--ref-palette-blue-300));
+  --sys-color-accent-text: light-dark(var(--ref-palette-white), var(--ref-palette-gray-950));
+
+  --sys-color-danger: light-dark(var(--ref-palette-red-600), var(--ref-palette-red-400));
+  --sys-color-success: light-dark(var(--ref-palette-green-600), var(--ref-palette-green-400));
+  --sys-color-warning: light-dark(var(--ref-palette-amber-600), var(--ref-palette-amber-400));
+  --sys-color-focus: light-dark(var(--ref-palette-blue-500), var(--ref-palette-blue-400));
+}

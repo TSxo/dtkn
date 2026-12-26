@@ -1,0 +1,5 @@
+:root {
+  --sys-motion-fade: var(--ref-duration-normal) var(--ref-easing-standard) 0ms;
+  --sys-motion-enter: var(--ref-duration-slow) var(--ref-easing-enter) 0ms;
+  --sys-motion-exit: var(--ref-duration-fast) var(--ref-easing-exit) 0ms;
+}

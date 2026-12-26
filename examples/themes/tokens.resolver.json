@@ -1,0 +1,14 @@
+{
+  "version": "2025.10",
+  "sets": { "palette": { "sources": [{ "$ref": "tokens/palette.json" }] } },
+  "modifiers": {
+    "theme": {
+      "contexts": {
+        "light": [{ "$ref": "tokens/light.json" }],
+        "dark": [{ "$ref": "tokens/dark.json" }]
+      },
+      "default": "light"
+    }
+  },
+  "resolutionOrder": [{ "$ref": "#/sets/palette" }, { "$ref": "#/modifiers/theme" }]
+}

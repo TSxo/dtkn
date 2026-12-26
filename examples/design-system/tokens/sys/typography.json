@@ -1,0 +1,54 @@
+{
+  "$description": "Type styles.",
+  "sys": {
+    "type": {
+      "$type": "typography",
+      "body": {
+        "$value": {
+          "fontFamily": "{ref.font.family.sans}",
+          "fontSize": "{ref.font.size.md}",
+          "fontWeight": "{ref.font.weight.regular}",
+          "letterSpacing": { "value": 0, "unit": "px" },
+          "lineHeight": 1.5
+        }
+      },
+      "label": {
+        "$value": {
+          "fontFamily": "{ref.font.family.sans}",
+          "fontSize": "{ref.font.size.sm}",
+          "fontWeight": "{ref.font.weight.medium}",
+          "letterSpacing": { "value": 0, "unit": "px" },
+          "lineHeight": 1.4
+        }
+      },
+      "heading": {
+        "$value": {
+          "fontFamily": "{ref.font.family.sans}",
+          "fontSize": "{ref.font.size.2xl}",
+          "fontWeight": "{ref.font.weight.semibold}",
+          "letterSpacing": { "value": -0.4, "unit": "px" },
+          "lineHeight": 1.25
+        },
+        "$extensions": { "com.example.figma": { "style": "Heading/Large" } }
+      },
+      "display": {
+        "$value": {
+          "fontFamily": "{ref.font.family.sans}",
+          "fontSize": "{ref.font.size.3xl}",
+          "fontWeight": "{ref.font.weight.bold}",
+          "letterSpacing": { "value": -0.8, "unit": "px" },
+          "lineHeight": 1.15
+        }
+      },
+      "code": {
+        "$value": {
+          "fontFamily": "{ref.font.family.mono}",
+          "fontSize": "{ref.font.size.sm}",
+          "fontWeight": "{ref.font.weight.regular}",
+          "letterSpacing": { "value": 0, "unit": "px" },
+          "lineHeight": 1.6
+        }
+      }
+    }
+  }
+}

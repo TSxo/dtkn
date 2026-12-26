@@ -1,0 +1,4 @@
+{
+  "surface": { "$type": "color", "$value": "{palette.gray.900}" },
+  "text": { "$value": "{palette.white}" }
+}

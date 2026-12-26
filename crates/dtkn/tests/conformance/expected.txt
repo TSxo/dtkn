@@ -1,0 +1,153 @@
+# The error each invalid case in the DTCG test suite must produce, by
+# module/id. The suite records only whether a case is valid, so this adds
+# what it leaves out: that an invalid case is rejected for its own reason.
+# module/id | text the error must contain
+
+format/border-composite-color-wrong-type | invalid-border: invalid type: string "red"
+format/border-missing-color | invalid-border: missing field `color`
+format/border-missing-style | invalid-border: missing field `style`
+format/border-missing-width | invalid-border: missing field `width`
+format/border-style-wrong-type | invalid-border: a stroke style must be a name or a dash pattern, not 1
+format/border-wrong-color-type | invalid-border: invalid type: string "#ff0000"
+format/color-alpha-out-of-range | invalid-color: alpha must be from 0 to 1
+format/color-component-out-of-range | invalid-color: srgb component 3 must be from 0 to 1
+format/color-components-not-array | invalid-color: invalid type: map
+format/color-hex-not-string | invalid-color: invalid type: integer `16711680`
+format/color-hex-with-alpha | invalid-color: hex #ff000080 must be written as #rrggbb
+format/color-hex-wrong-format | invalid-color: hex #f00 must be written as #rrggbb
+format/color-missing-colorSpace | invalid-color: missing field `colorSpace`
+format/color-missing-components | invalid-color: missing field `components`
+format/color-mixed-none-and-invalid | invalid-color: a color component must be a number or "none", not "not-a-number"
+format/color-negative-alpha | invalid-color: alpha must be from 0 to 1
+format/color-negative-component | invalid-color: srgb component 1 must be from 0 to 1
+format/color-unknown-colorSpace | invalid-color: unknown variant `cmyk`
+format/color-wrong-component-count | invalid-color: invalid length 2
+format/color-hsl-hue-equals-360 | invalid-color: hsl component 1 must be from 0 up to, but not including, 360
+format/color-hsl-negative-lightness | invalid-color: hsl component 3 must be from 0 to 100
+format/color-hsl-saturation-over-100 | invalid-color: hsl component 2 must be from 0 to 100
+format/color-lab-lightness-over-100 | invalid-color: lab component 1 must be from 0 to 100
+format/color-lch-negative-chroma | invalid-color: lch component 2 must be at least 0
+format/color-oklab-lightness-over-1 | invalid-color: oklab component 1 must be from 0 to 1
+format/color-oklch-hue-equals-360 | invalid-color: oklch component 3 must be from 0 up to, but not including, 360
+format/cubicBezier-negative-x | invalid-cubicBezier: a cubic Bézier x coordinate must be from 0 to 1
+format/cubicBezier-string-value | invalid-cubicBezier: invalid type: string "0.42"
+format/cubicBezier-wrong-length | invalid-cubicBezier: invalid length 3
+format/cubicBezier-x-out-of-range | invalid-cubicBezier: a cubic Bézier x coordinate must be from 0 to 1
+format/dimension-missing-unit | invalid-dimension: missing field `unit`
+format/dimension-missing-value | invalid-dimension: missing field `value`
+format/dimension-string-value | invalid-dimension: invalid type: string "16"
+format/dimension-wrong-unit | invalid-dimension: unknown variant `em`
+format/duration-missing-unit | invalid-duration: missing field `unit`
+format/duration-missing-value | invalid-duration: missing field `value`
+format/duration-wrong-unit | invalid-duration: unknown variant `min`
+format/fontFamily-array-with-number | invalid-fontFamily: invalid type: integer `123`
+format/fontFamily-number | invalid-fontFamily: a font family must be a name or a list of names, not 123
+format/fontWeight-out-of-range-high | invalid-fontWeight: a font weight must be from 1 to 1000
+format/fontWeight-out-of-range-low | invalid-fontWeight: a font weight must be from 1 to 1000
+format/fontWeight-unknown-string | invalid-fontWeight: unknown variant `super-bold`
+format/fontWeight-wrong-case | invalid-fontWeight: unknown variant `BOLD`
+format/gradient-empty-array | invalid-gradient: a gradient needs at least one stop
+format/gradient-missing-color | invalid-gradient: missing field `color`
+format/gradient-missing-position | invalid-gradient: missing field `position`
+format/gradient-position-string | invalid-gradient: invalid type: string "0"
+format/group-both-value-and-children | invalid-group: is a token, so it cannot contain child-token
+format/group-circular-extends | circular-extends-b: $extends forms a cycle: circular-extends-a -> circular-extends-b -> circular-extends-a
+format/group-extends-nonexistent | invalid-group: $extends refers to nonexistent.group, which is not a group
+format/group-extends-token | invalid-group: $extends refers to colors.color, which is not a group
+format/metadata-type-not-string | invalid-group: $type must be a token type, such as "color"
+format/metadata-deprecated-number | invalid-color: $deprecated must be true, false, or a string
+format/metadata-deprecated-object | invalid-color: $deprecated must be true, false, or a string
+format/metadata-description-not-string | invalid-color: $description must be a string
+format/metadata-extensions-not-object | invalid-color: $extensions must be an object
+format/metadata-unsupported-dollar-property | invalid-color: $customProp is not supported here
+format/metadata-token-missing-type | invalid-color: has no $type, and no group above it sets one
+format/metadata-type-unknown | invalid-color: $type must be a token type, such as "color"
+format/metadata-value-null | invalid-color: invalid type: null
+format/number-object | invalid-number: invalid type: map
+format/number-string | invalid-number: invalid type: string "1.5"
+format/reference-circular-reference-chain | circular-reference-chain-3: references form a cycle: circular-reference-chain-1 -> circular-reference-chain-2 -> circular-reference-chain-3 -> circular-reference-chain-1
+format/reference-composite-json-pointer-missing-required | invalid-shadow: missing field `offsetY`
+format/reference-composite-ref-to-number-for-dimension | invalid-border: refers to numbers.number, a number token, where a dimension is expected
+format/reference-composite-ref-to-partial-color | invalid-shadow: invalid type: sequence, expected a color
+format/reference-composite-ref-wrong-subvalue-type | invalid-shadow: refers to dimensions.dimension, a dimension token, where a color is expected
+format/reference-gradient-ref-to-non-gradient-stop | invalid-gradient: refers to colors.color, a color token, where a gradient is expected
+format/reference-json-pointer-array-as-string | invalid-number: refers to #/colors/color/$value/components/first, which does not exist
+format/reference-json-pointer-circular-with-ref | invalid-color: refers to #/invalid-color, which is a token, not a value
+format/reference-json-pointer-double-slash | invalid-color: refers to #/colors//primary/$value, which does not exist
+format/reference-json-pointer-empty-path | invalid-color: refers to #, which is a group, not a token or a value
+format/reference-json-pointer-incomplete-dimension | invalid-dimension: invalid type: integer `0`
+format/reference-json-pointer-malformed-syntax | invalid-color: ##/invalid/path is not a JSON Pointer: # must be followed by /
+format/reference-json-pointer-missing-hash | invalid-color: /colors/primary/$value refers to another document; only pointers into this one, starting with #, are supported
+format/reference-json-pointer-missing-value | invalid-color: refers to #/colors/color, which is a token, not a value
+format/reference-json-pointer-mixed-ref-syntax | invalid-color: refers to #/colors/{srgb-color}/$value, which does not exist
+format/reference-json-pointer-negative-array-index | invalid-number: refers to #/colors/color/$value/components/-1, which does not exist
+format/reference-json-pointer-nonexistent | invalid-color: refers to #/does/not/exist, which does not exist
+format/reference-json-pointer-space-in-path | invalid-color: refers to #/colors/token with spaces/$value, which does not exist
+format/reference-json-pointer-to-description | invalid-color: invalid type: string "A color"
+format/reference-json-pointer-to-group | invalid-color: refers to #/colors, which is a group, not a token or a value
+format/reference-json-pointer-to-metadata | invalid-color: invalid type: string "color"
+format/reference-json-pointer-trailing-slash | invalid-color: refers to #/colors/color/$value/, which does not exist
+format/reference-json-pointer-type-mismatch | invalid-dimension: invalid type: integer `0`
+format/reference-json-pointer-wrong-array-index | invalid-number: refers to #/colors/color/$value/components/99, which does not exist
+format/reference-json-pointer-wrong-property | invalid-dimension: refers to #/shadows/shadow/$value/radius, which does not exist
+format/reference-json-pointer-wrong-separator | invalid-color: refers to #/colors.primary.$value, which does not exist
+format/reference-ref-and-value-both-present | invalid-color: has both $value and $ref
+format/reference-empty | invalid-color: invalid type: string "{}"
+format/reference-nonexistent | invalid-color: refers to nonexistent.token, which is not a token
+format/reference-syntax-missing-brace | invalid-color: invalid type: string "{colors.primary"
+format/reference-to-wrong-subvalue | invalid-number: refers to colors.color.components.0, which is not a token
+format/reference-type-mismatch | invalid-color: has $type color but refers to a dimension token
+format/reference-with-spaces | invalid-color: refers to  colors . color , which is not a token
+format/reference-self-reference | self-reference: references form a cycle: self-reference -> self-reference
+format/reference-stroke-dashArray-ref-wrong-type | invalid-strokeStyle: refers to numbers.number, a number token, where a dimension is expected
+format/reference-dimension-curly-brace-in-subvalue | invalid-dimension: invalid type: string "{numbers.number}"
+format/reference-color-curly-brace-in-subvalue | invalid-color: invalid type: string "{numbers.alpha}"
+format/reference-duration-curly-brace-in-subvalue | invalid-duration: invalid type: string "{numbers.number}"
+format/reference-cubicBezier-curly-brace-in-subvalue | invalid-cubicBezier: invalid type: string "{numbers.number}"
+format/shadow-array-with-non-object | invalid-shadow: invalid type: string "not-a-shadow-object"
+format/shadow-missing-blur | invalid-shadow: missing field `blur`
+format/shadow-missing-color | invalid-shadow: missing field `color`
+format/shadow-missing-offsetX | invalid-shadow: missing field `offsetX`
+format/shadow-missing-offsetY | invalid-shadow: missing field `offsetY`
+format/shadow-missing-spread | invalid-shadow: missing field `spread`
+format/shadow-wrong-inset-type | invalid-shadow: invalid type: string "true"
+format/strokeStyle-dashArray-non-dimension | invalid-strokeStyle: invalid type: integer `5`
+format/strokeStyle-empty-dashArray | invalid-strokeStyle: a dash pattern needs at least one length
+format/strokeStyle-missing-dashArray | invalid-strokeStyle: missing field `dashArray`
+format/strokeStyle-missing-lineCap | invalid-strokeStyle: missing field `lineCap`
+format/strokeStyle-unknown-string | invalid-strokeStyle: unknown variant `wavy`
+format/strokeStyle-wrong-lineCap | invalid-strokeStyle: unknown variant `beveled`
+format/token-name-curly-brace | group.token{invalid}: names cannot be empty, start with $, or contain braces or dots
+format/token-name-period | group.token.invalid: names cannot be empty, start with $, or contain braces or dots
+format/token-name-starts-with-dollar | group: $invalidName is not supported here
+format/transition-missing-delay | invalid-transition: missing field `delay`
+format/transition-missing-duration | invalid-transition: missing field `duration`
+format/transition-missing-timingFunction | invalid-transition: missing field `timingFunction`
+format/typography-composite-dimension-wrong-type | invalid-typography: invalid type: integer `16`
+format/typography-lineHeight-wrong-type | invalid-typography: invalid type: map
+format/typography-missing-fontFamily | invalid-typography: missing field `fontFamily`
+format/typography-missing-fontSize | invalid-typography: missing field `fontSize`
+format/typography-missing-fontWeight | invalid-typography: missing field `fontWeight`
+format/typography-missing-letterSpacing | invalid-typography: missing field `letterSpacing`
+format/typography-missing-lineHeight | invalid-typography: missing field `lineHeight`
+
+resolver/missing-version | missing field `version`
+resolver/wrong-version | version: must be "2025.10", not "2024.01"
+resolver/missing-resolution-order | missing field `resolutionOrder`
+resolver/empty-resolution-order | resolutionOrder: must list at least one set or modifier
+resolver/duplicate-names-in-resolution-order | resolutionOrder[1]: repeats the name colors
+resolver/reference-to-resolution-order-item | resolutionOrder[1]: refers to #/resolutionOrder/0; the resolution order may refer only to #/sets/<name> and #/modifiers/<name>
+resolver/inline-set-missing-type | resolutionOrder[0]: must be a $ref, or a set or modifier written inline with a type
+resolver/inline-set-missing-name | resolutionOrder[0]: is written inline, so it needs a name
+resolver/set-missing-sources | sets.colors: missing field `sources`
+resolver/set-with-additional-properties | sets.base: unknown field `unexpectedProperty`
+resolver/set-referencing-modifier | sets.colors.sources[0]: refers to #/modifiers/theme; a source cannot refer to a modifier
+resolver/inline-modifier-missing-type | resolutionOrder[0]: must be a $ref, or a set or modifier written inline with a type
+resolver/inline-modifier-missing-name | resolutionOrder[0]: is written inline, so it needs a name
+resolver/modifier-missing-contexts | modifiers.theme: missing field `contexts`
+resolver/modifier-empty-contexts | modifiers.theme: needs at least two contexts
+resolver/modifier-single-context | modifiers.theme: needs at least two contexts
+resolver/modifier-with-additional-properties | modifiers.theme: unknown field `unexpectedProperty`
+resolver/modifier-referencing-modifier | modifiers.theme.contexts.light[0]: refers to #/modifiers/otherTheme; a source cannot refer to a modifier
+resolver/circular-reference-in-sets | sets.a: sets form a cycle: a -> b -> a
+resolver/root-with-additional-properties | unknown field `unexpectedProperty`

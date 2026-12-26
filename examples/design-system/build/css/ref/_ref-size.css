@@ -1,0 +1,18 @@
+:root {
+  --ref-size-0: 0px;
+  --ref-size-1: 4px;
+  --ref-size-2: 8px;
+  --ref-size-3: 12px;
+  --ref-size-4: 16px;
+  --ref-size-5: 20px;
+  --ref-size-6: 24px;
+  --ref-size-8: 32px;
+  --ref-size-10: 40px;
+  --ref-size-12: 48px;
+  --ref-size-16: 64px;
+
+  --ref-radius-sm: 4px;
+  --ref-radius-md: 8px;
+  --ref-radius-lg: 12px;
+  --ref-radius-full: 9999px;
+}

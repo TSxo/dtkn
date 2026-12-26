@@ -1,0 +1,9 @@
+:root {
+  --ref-duration-fast: 120ms;
+  --ref-duration-normal: 200ms;
+  --ref-duration-slow: 320ms;
+
+  --ref-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ref-easing-enter: cubic-bezier(0, 0, 0, 1);
+  --ref-easing-exit: cubic-bezier(0.3, 0, 1, 1);
+}

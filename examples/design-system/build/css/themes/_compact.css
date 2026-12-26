@@ -1,0 +1,6 @@
+[data-density=compact] {
+  --sys-space-inset-control: var(--ref-size-2);
+  --sys-space-inset-card: var(--ref-size-4);
+
+  --sys-space-control-height: var(--ref-size-8);
+}

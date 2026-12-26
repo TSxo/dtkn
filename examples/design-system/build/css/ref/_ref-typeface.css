@@ -1,0 +1,17 @@
+:root {
+  --ref-font-family-sans: "Inter Variable", system-ui, sans-serif;
+  --ref-font-family-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --ref-font-weight-regular: 400;
+  --ref-font-weight-medium: 500;
+  --ref-font-weight-semibold: 600;
+  --ref-font-weight-bold: 700;
+
+  --ref-font-size-xs: 0.75rem;
+  --ref-font-size-sm: 0.875rem;
+  --ref-font-size-md: 1rem;
+  --ref-font-size-lg: 1.125rem;
+  --ref-font-size-xl: 1.25rem;
+  --ref-font-size-2xl: 1.5rem;
+  --ref-font-size-3xl: 1.875rem;
+}

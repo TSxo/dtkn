@@ -1,0 +1,40 @@
+{
+  "$description": "Borders, drawn in the theme's colors.",
+  "sys": {
+    "border": {
+      "$type": "border",
+      "default": {
+        "$value": {
+          "color": "{sys.color.border.default}",
+          "width": { "value": 1, "unit": "px" },
+          "style": "solid"
+        }
+      },
+      "strong": {
+        "$value": {
+          "color": "{sys.color.border.strong}",
+          "width": { "value": 1, "unit": "px" },
+          "style": "solid"
+        }
+      },
+      "focus": {
+        "$value": {
+          "color": "{sys.color.focus}",
+          "width": { "value": 2, "unit": "px" },
+          "style": "solid"
+        }
+      },
+      "placeholder": {
+        "$description": "For empty drop zones. CSS cannot draw a dash pattern, so it is written as dashed.",
+        "$value": {
+          "color": "{sys.color.border.strong}",
+          "width": { "value": 1, "unit": "px" },
+          "style": {
+            "dashArray": [{ "value": 4, "unit": "px" }, { "value": 2, "unit": "px" }],
+            "lineCap": "round"
+          }
+        }
+      }
+    }
+  }
+}

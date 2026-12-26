@@ -1,0 +1,80 @@
+@theme {
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --color-link: var(--color-accent-default);
+  --color-background: light-dark(color(srgb 1 1 1), oklch(0.13 0.024 250));
+
+  --color-surface-default: light-dark(oklch(0.985 0.002 250), oklch(0.21 0.026 250));
+  --color-surface-raised: light-dark(color(srgb 1 1 1), oklch(0.278 0.024 250));
+  --color-surface-sunken: light-dark(oklch(0.967 0.003 250), oklch(0.13 0.024 250));
+
+  --color-text-default: light-dark(oklch(0.21 0.026 250), oklch(0.985 0.002 250));
+  --color-text-muted: light-dark(oklch(0.446 0.02 250), oklch(0.707 0.015 250));
+  --color-text-inverse: light-dark(color(srgb 1 1 1), oklch(0.13 0.024 250));
+
+  --color-border-default: light-dark(oklch(0.928 0.006 250), oklch(0.278 0.024 250));
+  --color-border-strong: light-dark(oklch(0.872 0.01 250), oklch(0.373 0.022 250));
+
+  --color-accent-default: light-dark(oklch(0.546 0.215 262.9), oklch(0.707 0.165 254.6));
+  --color-accent-hover: light-dark(oklch(0.488 0.217 264.4), oklch(0.809 0.105 251.8));
+  --color-accent-text: light-dark(color(srgb 1 1 1), oklch(0.13 0.024 250));
+
+  --color-danger: light-dark(oklch(0.577 0.215 27.3), oklch(0.704 0.191 22.2));
+  --color-success: light-dark(oklch(0.627 0.17 149.2), oklch(0.792 0.209 151.7));
+  --color-warning: light-dark(oklch(0.666 0.179 58.3), oklch(0.828 0.189 84.4));
+  --color-focus: light-dark(oklch(0.623 0.188 259.8), oklch(0.707 0.165 254.6));
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  --spacing-inset-control: 12px;
+  --spacing-inset-card: 24px;
+
+  --spacing-control-height: 40px;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0px;
+  --text-body--font-weight: var(--font-weight-regular);
+
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0px;
+  --text-label--font-weight: var(--font-weight-medium);
+
+  --text-heading: 1.5rem;
+  --text-heading--line-height: 1.25;
+  --text-heading--letter-spacing: -0.4px;
+  --text-heading--font-weight: var(--font-weight-semibold);
+
+  --text-display: 1.875rem;
+  --text-display--line-height: 1.15;
+  --text-display--letter-spacing: -0.8px;
+  --text-display--font-weight: var(--font-weight-bold);
+
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.6;
+  --text-code--letter-spacing: 0px;
+  --text-code--font-weight: var(--font-weight-regular);
+
+  --shadow-raised: 0px 1px 2px 0px light-dark(oklch(0.13 0.024 250 / 0.08), oklch(0 0 0 / 0.4)), 0px 4px 8px -2px light-dark(oklch(0.13 0.024 250 / 0.06), oklch(0 0 0 / 0.3));
+  --shadow-overlay: 0px 12px 32px -4px light-dark(oklch(0.13 0.024 250 / 0.16), oklch(0 0 0 / 0.6));
+}

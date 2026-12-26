@@ -1,0 +1,33 @@
+:root {
+  --ref-palette-white: color(srgb 1 1 1);
+  --ref-palette-black: color(srgb 0 0 0);
+
+  --ref-palette-gray-50: oklch(0.985 0.002 250);
+  --ref-palette-gray-100: oklch(0.967 0.003 250);
+  --ref-palette-gray-200: oklch(0.928 0.006 250);
+  --ref-palette-gray-300: oklch(0.872 0.01 250);
+  --ref-palette-gray-400: oklch(0.707 0.015 250);
+  --ref-palette-gray-500: oklch(0.551 0.018 250);
+  --ref-palette-gray-600: oklch(0.446 0.02 250);
+  --ref-palette-gray-700: oklch(0.373 0.022 250);
+  --ref-palette-gray-800: oklch(0.278 0.024 250);
+  --ref-palette-gray-900: oklch(0.21 0.026 250);
+  --ref-palette-gray-950: oklch(0.13 0.024 250);
+
+  --ref-palette-blue-300: oklch(0.809 0.105 251.8);
+  --ref-palette-blue-400: oklch(0.707 0.165 254.6);
+  --ref-palette-blue-500: oklch(0.623 0.188 259.8);
+  --ref-palette-blue-600: oklch(0.546 0.215 262.9);
+  --ref-palette-blue-700: oklch(0.488 0.217 264.4);
+
+  --ref-palette-red-400: oklch(0.704 0.191 22.2);
+  --ref-palette-red-600: oklch(0.577 0.215 27.3);
+
+  --ref-palette-green-400: oklch(0.792 0.209 151.7);
+  --ref-palette-green-600: oklch(0.627 0.17 149.2);
+
+  --ref-palette-amber-400: oklch(0.828 0.189 84.4);
+  --ref-palette-amber-600: oklch(0.666 0.179 58.3);
+
+  --ref-palette-brand: color(srgb 0 0.4 1);
+}

@@ -1,0 +1,19 @@
+:root {
+  --palette-white: color(srgb 1 1 1);
+
+  --palette-gray-50: oklch(0.985 0.002 265);
+  --palette-gray-200: oklch(0.92 0.004 265);
+  --palette-gray-700: oklch(0.37 0.01 265);
+  --palette-gray-900: oklch(0.21 0.02 265);
+  --palette-gray-950: oklch(0.13 0.02 265);
+
+  --palette-blue-400: oklch(0.71 0.15 255);
+  --palette-blue-600: oklch(0.55 0.2 263);
+
+  --color-background: var(--palette-white);
+  --color-surface: var(--palette-gray-50);
+  --color-border: var(--palette-gray-200);
+  --color-text: var(--palette-gray-900);
+  --color-accent: var(--palette-blue-600);
+  --color-on-accent: var(--palette-white);
+}

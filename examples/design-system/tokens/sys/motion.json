@@ -1,0 +1,29 @@
+{
+  "$description": "Transitions.",
+  "sys": {
+    "motion": {
+      "$type": "transition",
+      "fade": {
+        "$value": {
+          "duration": "{ref.duration.normal}",
+          "delay": { "value": 0, "unit": "ms" },
+          "timingFunction": "{ref.easing.standard}"
+        }
+      },
+      "enter": {
+        "$value": {
+          "duration": "{ref.duration.slow}",
+          "delay": { "value": 0, "unit": "ms" },
+          "timingFunction": "{ref.easing.enter}"
+        }
+      },
+      "exit": {
+        "$value": {
+          "duration": "{ref.duration.fast}",
+          "delay": { "value": 0, "unit": "ms" },
+          "timingFunction": "{ref.easing.exit}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+@theme {
+  --color-brand-50: oklch(0.97 0.02 285);
+  --color-brand-500: oklch(0.6 0.2 285);
+  --color-brand-700: oklch(0.45 0.2 285);
+
+  --color-gray-900: oklch(0.2 0.02 285);
+
+  --spacing-gutter: 1.5rem;
+  --spacing-section: 4rem;
+
+  --radius-card: 12px;
+  --radius-pill: 9999px;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Fraunces", "Georgia", serif;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0px;
+  --text-body--font-weight: 400;
+
+  --text-headline: 2.25rem;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.5px;
+  --text-headline--font-weight: 600;
+}

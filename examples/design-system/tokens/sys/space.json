@@ -1,0 +1,13 @@
+{
+  "$description": "Spacing between elements. Each density sets padding and control height.",
+  "sys": {
+    "space": {
+      "$type": "dimension",
+      "xs": { "$value": "{ref.size.1}" },
+      "sm": { "$value": "{ref.size.2}" },
+      "md": { "$value": "{ref.size.4}" },
+      "lg": { "$value": "{ref.size.6}" },
+      "xl": { "$value": "{ref.size.8}" }
+    }
+  }
+}

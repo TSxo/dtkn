@@ -1,0 +1,56 @@
+{
+  "name": "Example design system",
+  "version": "2025.10",
+  "description": "Reference and system tokens, with a theme and a density chosen by inputs.",
+  "sets": {
+    "ref": {
+      "description": "Reference tokens: the raw palettes and scales.",
+      "sources": [
+        { "$ref": "tokens/ref/color.json" },
+        { "$ref": "tokens/ref/size.json" },
+        { "$ref": "tokens/ref/typeface.json" },
+        { "$ref": "tokens/ref/motion.json" }
+      ]
+    },
+    "sys": {
+      "description": "System tokens that hold in every theme and density.",
+      "sources": [
+        { "$ref": "tokens/sys/color.json" },
+        { "$ref": "tokens/sys/space.json" },
+        { "$ref": "tokens/sys/shape.json" },
+        { "$ref": "tokens/sys/typography.json" },
+        { "$ref": "tokens/sys/motion.json" }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "description": "Light or dark surfaces, with their colors and shadows.",
+      "contexts": {
+        "light": [
+          { "$ref": "tokens/theme/light/color.json" },
+          { "$ref": "tokens/theme/light/elevation.json" }
+        ],
+        "dark": [
+          { "$ref": "tokens/theme/dark/color.json" },
+          { "$ref": "tokens/theme/dark/elevation.json" }
+        ]
+      },
+      "default": "light"
+    },
+    "density": {
+      "description": "How much room controls and cards take.",
+      "contexts": {
+        "comfortable": [{ "$ref": "tokens/density/comfortable.json" }],
+        "compact": [{ "$ref": "tokens/density/compact.json" }]
+      },
+      "default": "comfortable"
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/ref" },
+    { "$ref": "#/sets/sys" },
+    { "$ref": "#/modifiers/theme" },
+    { "$ref": "#/modifiers/density" }
+  ]
+}

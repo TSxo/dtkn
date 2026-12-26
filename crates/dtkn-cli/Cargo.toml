@@ -1,0 +1,30 @@
+[package]
+name = "dtkn-cli"
+description = "Check, resolve, and export W3C design tokens (DTCG 2025.10) from the command line"
+keywords = ["design-tokens", "dtcg", "w3c", "cli", "css"]
+categories = ["command-line-utilities", "web-programming"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+documentation = "https://tsxo.github.io/dtkn/"
+
+[[bin]]
+name = "dtkn"
+path = "src/main.rs"
+# The library has the same name, so both would write their documentation to the
+# same directory. The README documents the command.
+doc = false
+
+[dependencies]
+clap.workspace = true
+clap_complete.workspace = true
+dtkn.workspace = true
+dtkn-export.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

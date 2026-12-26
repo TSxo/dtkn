@@ -1,0 +1,12 @@
+include = ["**/*.toml"]
+exclude = ["target/**", ".local/**", ".tmp/**"]
+
+[[rule]]
+include = ["**/dtkn.toml"]
+schema = { path = "crates/dtkn-cli/dtkn.schema.json" }
+
+[formatting]
+column_width = 100
+align_comments = false
+
+array_auto_collapse = false

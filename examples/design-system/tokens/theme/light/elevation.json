@@ -1,0 +1,35 @@
+{
+  "$description": "Light theme shadows.",
+  "sys": {
+    "shadow": {
+      "$type": "shadow",
+      "raised": {
+        "$value": [
+          {
+            "color": { "colorSpace": "oklch", "components": [0.13, 0.024, 250], "alpha": 0.08 },
+            "offsetX": { "value": 0, "unit": "px" },
+            "offsetY": { "value": 1, "unit": "px" },
+            "blur": { "value": 2, "unit": "px" },
+            "spread": { "value": 0, "unit": "px" }
+          },
+          {
+            "color": { "colorSpace": "oklch", "components": [0.13, 0.024, 250], "alpha": 0.06 },
+            "offsetX": { "value": 0, "unit": "px" },
+            "offsetY": { "value": 4, "unit": "px" },
+            "blur": { "value": 8, "unit": "px" },
+            "spread": { "value": -2, "unit": "px" }
+          }
+        ]
+      },
+      "overlay": {
+        "$value": {
+          "color": { "colorSpace": "oklch", "components": [0.13, 0.024, 250], "alpha": 0.16 },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 12, "unit": "px" },
+          "blur": { "value": 32, "unit": "px" },
+          "spread": { "value": -4, "unit": "px" }
+        }
+      }
+    }
+  }
+}

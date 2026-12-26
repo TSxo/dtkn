@@ -1,0 +1,46 @@
+{
+  "$description": "The palettes every color decision starts from.",
+  "ref": {
+    "palette": {
+      "$type": "color",
+      "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+      "black": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } },
+      "gray": {
+        "50": { "$value": { "colorSpace": "oklch", "components": [0.985, 0.002, 250] } },
+        "100": { "$value": { "colorSpace": "oklch", "components": [0.967, 0.003, 250] } },
+        "200": { "$value": { "colorSpace": "oklch", "components": [0.928, 0.006, 250] } },
+        "300": { "$value": { "colorSpace": "oklch", "components": [0.872, 0.01, 250] } },
+        "400": { "$value": { "colorSpace": "oklch", "components": [0.707, 0.015, 250] } },
+        "500": { "$value": { "colorSpace": "oklch", "components": [0.551, 0.018, 250] } },
+        "600": { "$value": { "colorSpace": "oklch", "components": [0.446, 0.02, 250] } },
+        "700": { "$value": { "colorSpace": "oklch", "components": [0.373, 0.022, 250] } },
+        "800": { "$value": { "colorSpace": "oklch", "components": [0.278, 0.024, 250] } },
+        "900": { "$value": { "colorSpace": "oklch", "components": [0.21, 0.026, 250] } },
+        "950": { "$value": { "colorSpace": "oklch", "components": [0.13, 0.024, 250] } }
+      },
+      "blue": {
+        "300": { "$value": { "colorSpace": "oklch", "components": [0.809, 0.105, 251.8] } },
+        "400": { "$value": { "colorSpace": "oklch", "components": [0.707, 0.165, 254.6] } },
+        "500": { "$value": { "colorSpace": "oklch", "components": [0.623, 0.188, 259.8] } },
+        "600": { "$value": { "colorSpace": "oklch", "components": [0.546, 0.215, 262.9] } },
+        "700": { "$value": { "colorSpace": "oklch", "components": [0.488, 0.217, 264.4] } }
+      },
+      "red": {
+        "400": { "$value": { "colorSpace": "oklch", "components": [0.704, 0.191, 22.2] } },
+        "600": { "$value": { "colorSpace": "oklch", "components": [0.577, 0.215, 27.3] } }
+      },
+      "green": {
+        "400": { "$value": { "colorSpace": "oklch", "components": [0.792, 0.209, 151.7] } },
+        "600": { "$value": { "colorSpace": "oklch", "components": [0.627, 0.17, 149.2] } }
+      },
+      "amber": {
+        "400": { "$value": { "colorSpace": "oklch", "components": [0.828, 0.189, 84.4] } },
+        "600": { "$value": { "colorSpace": "oklch", "components": [0.666, 0.179, 58.3] } }
+      },
+      "brand": {
+        "$value": { "colorSpace": "srgb", "components": [0, 0.4, 1], "hex": "#0066ff" },
+        "$description": "The logo blue, in sRGB with its hex fallback."
+      }
+    }
+  }
+}

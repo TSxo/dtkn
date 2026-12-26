@@ -1,0 +1,33 @@
+[package]
+name = "dtkn"
+description = "A parser for the W3C Design Tokens Format Module (DTCG) 2025.10, with its Color and Resolver modules"
+keywords = ["design-tokens", "dtcg", "w3c", "parser", "tokens"]
+categories = ["parser-implementations", "web-programming"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# The benchmarks are in `benches` and use Criterion, not Rust's own harness.
+[lib]
+bench = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+proptest.workspace = true
+
+[[bench]]
+name = "parse"
+harness = false
+
+[[bench]]
+name = "resolve"
+harness = false
+
+[lints]
+workspace = true

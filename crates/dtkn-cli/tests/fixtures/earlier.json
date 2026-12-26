@@ -1,0 +1,9 @@
+{
+  "color": {
+    "$type": "color",
+    "old": { "$value": "#0066ff", "$deprecated": "use color.brand" },
+    "text": { "$value": "{color.old}" }
+  },
+  "space": { "$type": "dimension", "small": { "$value": "4px" } },
+  "unused": {}
+}

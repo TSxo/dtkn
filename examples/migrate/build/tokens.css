@@ -1,0 +1,27 @@
+:root {
+  --palette-white: color(srgb 1 1 1);
+
+  --palette-gray-900: color(srgb 0.10196078431372549 0.11372549019607843 0.13725490196078433);
+
+  --palette-blue-600: color(srgb 0 0.4 1);
+
+  --color-text: var(--palette-gray-900);
+  --color-background: var(--palette-white);
+  --color-accent: var(--palette-blue-600);
+  --color-overlay: color(srgb 0 0 0 / 0.4);
+
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 1.5rem;
+
+  --motion-fast: 120ms;
+  --motion-fade: 0.2s cubic-bezier(0.2, 0, 0, 1) 0ms;
+
+  --shadow-card: 0px 2px 8px 0px color(srgb 0 0 0 / 0.2);
+
+  --type-body-font-family: "Inter", sans-serif;
+  --type-body-font-size: 16px;
+  --type-body-font-weight: 400;
+  --type-body-letter-spacing: 0px;
+  --type-body-line-height: 1.5;
+}

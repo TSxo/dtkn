@@ -1,0 +1,242 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "dtkn.toml",
+  "description": "Which tokens dtkn reads, which files it writes, and which lint rules it runs. Paths are relative to the directory that dtkn.toml is in.",
+  "type": "object",
+  "properties": {
+    "source": {
+      "description": "The token file or resolver document to read.",
+      "type": "string"
+    },
+    "upgrade": {
+      "description": "Accept values from drafts before 2025.10, such as \"#0066ff\" or \"16px\". To convert the file instead, use `dtkn migrate`.",
+      "type": "boolean",
+      "default": false
+    },
+    "outputs": {
+      "description": "The files that `dtkn build` writes.",
+      "type": "array",
+      "items": { "$ref": "#/definitions/output" }
+    },
+    "lint": { "$ref": "#/definitions/lint" }
+  },
+  "required": ["source"],
+  "additionalProperties": false,
+  "definitions": {
+    "output": {
+      "description": "A file to write.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The file to write. Missing directories are created. Each output needs its own path.",
+          "type": "string"
+        },
+        "format": {
+          "description": "The format to write.",
+          "type": "string",
+          "enum": ["css", "tailwind", "js", "ts", "json", "dtcg"],
+          "enumDescriptions": [
+            "CSS custom properties, with references kept as var().",
+            "A Tailwind CSS v4 theme. Needs `namespaces`.",
+            "A JavaScript module.",
+            "A TypeScript module, with exact types.",
+            "A flat JSON object of paths and values.",
+            "A DTCG document, with every reference replaced."
+          ]
+        },
+        "inputs": {
+          "description": "The context to use for each modifier of a resolver document, such as { theme = \"dark\" }. Modifiers you leave out use their defaults. To write a light and a dark theme in one file, use { theme = { light = \"light\", dark = \"dark\" } }.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/context" }
+        },
+        "selector": {
+          "description": "For CSS: the selector to use. :root by default.",
+          "type": "string"
+        },
+        "media": {
+          "description": "For CSS: a media query to put the rule in, such as \"(prefers-color-scheme: dark)\".",
+          "type": "string"
+        },
+        "prefix": {
+          "description": "For CSS: a prefix for every property name. \"ds\" gives --ds-color-text.",
+          "type": "string"
+        },
+        "namespaces": {
+          "description": "For Tailwind, and required there: which group of tokens goes in each namespace, such as spacing = \"space\".",
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "include": {
+          "description": "Write only the tokens that match these patterns, such as [\"color\", \"palette.*.500\"]. A pattern that names a group matches every token in it, and * stands for any one name.",
+          "$ref": "#/definitions/patterns"
+        },
+        "exclude": {
+          "description": "Leave out the tokens that match these patterns.",
+          "$ref": "#/definitions/patterns"
+        }
+      },
+      "required": ["path", "format"],
+      "additionalProperties": false
+    },
+    "context": {
+      "description": "The name of a context, such as \"dark\". For CSS and Tailwind, it can also be a table with a context for light and one for dark. Colors that differ are then written with light-dark().",
+      "type": ["string", "object"],
+      "if": { "type": "string" },
+      "then": {},
+      "else": {
+        "type": "object",
+        "properties": {
+          "light": {
+            "description": "The context for light.",
+            "type": "string"
+          },
+          "dark": {
+            "description": "The context for dark.",
+            "type": "string"
+          }
+        },
+        "required": ["light", "dark"],
+        "additionalProperties": false
+      }
+    },
+    "lint": {
+      "description": "The lint rules that `dtkn build` and `dtkn check` run. An empty table runs the default rules.",
+      "type": "object",
+      "properties": {
+        "tiers": {
+          "description": "The layers of your design system, starting with the most basic, such as [\"palette\", \"color\"]. tier-order, raw-value, and unused-token need them.",
+          "$ref": "#/definitions/patterns"
+        },
+        "rules": {
+          "description": "The level of each rule: \"allow\", \"warn\", or \"deny\", or a table with a level and other settings.",
+          "type": "object",
+          "properties": {
+            "deprecated-reference": {
+              "description": "Finds a reference to a deprecated token. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "hex-mismatch": {
+              "description": "Finds a hex code that doesn't match its color. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "empty-group": {
+              "description": "Finds a group with nothing in it. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "case-collision": {
+              "description": "Finds names in the same group that differ only in upper and lower case. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "duplicate-key": {
+              "description": "Finds a key written twice in the same object. Only the last one is used. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "tier-order": {
+              "description": "Finds a token that refers to one in a later tier. Needs `tiers`. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "incomplete-context": {
+              "description": "Finds a token that one theme, or other context, has and another doesn't. \"warn\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "raw-value": {
+              "description": "Finds a value written out where a reference is expected, in any tier after the first. Needs `tiers`. \"allow\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "unused-token": {
+              "description": "Finds a token that no other token refers to, in any tier before the last. Needs `tiers`. \"allow\" by default.",
+              "$ref": "#/definitions/setting"
+            },
+            "low-contrast": {
+              "description": "Finds colors that are too similar to read, by the WCAG 2.2 limits. Needs `pairs`. \"warn\" by default.",
+              "$ref": "#/definitions/contrast"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "level": {
+      "description": "\"allow\" turns the rule off. \"warn\" prints warnings. \"deny\" prints errors, which fail `dtkn check` and stop `dtkn build`.",
+      "type": "string",
+      "enum": ["allow", "warn", "deny"]
+    },
+    "setting": {
+      "description": "\"allow\", \"warn\", or \"deny\", or a table with a level and other settings.",
+      "type": ["string", "object"],
+      "if": { "type": "string" },
+      "then": { "$ref": "#/definitions/level" },
+      "else": {
+        "type": "object",
+        "properties": {
+          "level": { "$ref": "#/definitions/level" },
+          "include": {
+            "description": "Report only tokens and groups that match these patterns.",
+            "$ref": "#/definitions/patterns"
+          },
+          "exclude": {
+            "description": "Don't report tokens and groups that match these patterns.",
+            "$ref": "#/definitions/patterns"
+          }
+        },
+        "required": ["level"],
+        "additionalProperties": false
+      }
+    },
+    "contrast": {
+      "description": "\"allow\", \"warn\", or \"deny\", or a table with a level and other settings.",
+      "type": ["string", "object"],
+      "if": { "type": "string" },
+      "then": { "$ref": "#/definitions/level" },
+      "else": {
+        "type": "object",
+        "properties": {
+          "level": { "$ref": "#/definitions/level" },
+          "include": {
+            "description": "Report only pairs whose foreground matches these patterns.",
+            "$ref": "#/definitions/patterns"
+          },
+          "exclude": {
+            "description": "Don't report pairs whose foreground matches these patterns.",
+            "$ref": "#/definitions/patterns"
+          },
+          "pairs": {
+            "description": "The pairs of colors to compare, such as text and its background.",
+            "type": "array",
+            "items": { "$ref": "#/definitions/pair" }
+          },
+          "wcag": {
+            "description": "The contrast to require. \"AA\" is 4.5:1, or 3:1 for large text. \"AAA\" is 7:1, or 4.5:1 for large text.",
+            "type": "string",
+            "enum": ["AA", "AAA"],
+            "default": "AA"
+          }
+        },
+        "required": ["level"],
+        "additionalProperties": false
+      }
+    },
+    "pair": {
+      "type": "object",
+      "properties": {
+        "foreground": {
+          "description": "The color in front, such as \"color.text\". For a group's own token, add $root, such as \"color.text.$root\".",
+          "type": "string"
+        },
+        "background": {
+          "description": "The color behind it, such as \"color.background\". It can't be transparent.",
+          "type": "string"
+        },
+        "large": {
+          "description": "Set to true for large text, which needs less contrast: at least 18 point (24px), or 14 point (about 18.7px) if bold.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "required": ["foreground", "background"],
+      "additionalProperties": false
+    },
+    "patterns": { "type": "array", "items": { "type": "string", "pattern": "^[^.]+(\\.[^.]+)*$" } }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$description": "Light theme colors: dark text on light surfaces.",
+  "sys": {
+    "color": {
+      "$type": "color",
+      "background": { "$value": "{ref.palette.white}" },
+      "surface": {
+        "default": { "$value": "{ref.palette.gray.50}" },
+        "raised": { "$value": "{ref.palette.white}" },
+        "sunken": { "$value": "{ref.palette.gray.100}" }
+      },
+      "text": {
+        "default": { "$value": "{ref.palette.gray.900}" },
+        "muted": { "$value": "{ref.palette.gray.600}" },
+        "inverse": { "$value": "{ref.palette.white}" }
+      },
+      "border": {
+        "default": { "$value": "{ref.palette.gray.200}" },
+        "strong": { "$value": "{ref.palette.gray.300}" }
+      },
+      "accent": {
+        "default": { "$value": "{ref.palette.blue.600}" },
+        "hover": { "$value": "{ref.palette.blue.700}" },
+        "text": { "$value": "{ref.palette.white}" }
+      },
+      "danger": { "$value": "{ref.palette.red.600}" },
+      "success": { "$value": "{ref.palette.green.600}" },
+      "warning": { "$value": "{ref.palette.amber.600}" },
+      "focus": { "$value": "{ref.palette.blue.500}" }
+    }
+  }
+}

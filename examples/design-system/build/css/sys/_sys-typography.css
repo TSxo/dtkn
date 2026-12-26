@@ -1,0 +1,31 @@
+:root {
+  --sys-type-body-font-family: var(--ref-font-family-sans);
+  --sys-type-body-font-size: var(--ref-font-size-md);
+  --sys-type-body-font-weight: var(--ref-font-weight-regular);
+  --sys-type-body-letter-spacing: 0px;
+  --sys-type-body-line-height: 1.5;
+
+  --sys-type-label-font-family: var(--ref-font-family-sans);
+  --sys-type-label-font-size: var(--ref-font-size-sm);
+  --sys-type-label-font-weight: var(--ref-font-weight-medium);
+  --sys-type-label-letter-spacing: 0px;
+  --sys-type-label-line-height: 1.4;
+
+  --sys-type-heading-font-family: var(--ref-font-family-sans);
+  --sys-type-heading-font-size: var(--ref-font-size-2xl);
+  --sys-type-heading-font-weight: var(--ref-font-weight-semibold);
+  --sys-type-heading-letter-spacing: -0.4px;
+  --sys-type-heading-line-height: 1.25;
+
+  --sys-type-display-font-family: var(--ref-font-family-sans);
+  --sys-type-display-font-size: var(--ref-font-size-3xl);
+  --sys-type-display-font-weight: var(--ref-font-weight-bold);
+  --sys-type-display-letter-spacing: -0.8px;
+  --sys-type-display-line-height: 1.15;
+
+  --sys-type-code-font-family: var(--ref-font-family-mono);
+  --sys-type-code-font-size: var(--ref-font-size-sm);
+  --sys-type-code-font-weight: var(--ref-font-weight-regular);
+  --sys-type-code-letter-spacing: 0px;
+  --sys-type-code-line-height: 1.6;
+}

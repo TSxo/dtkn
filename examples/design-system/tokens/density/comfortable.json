@@ -1,0 +1,13 @@
+{
+  "$description": "Room for touch and for reading.",
+  "sys": {
+    "space": {
+      "inset": {
+        "$type": "dimension",
+        "control": { "$value": "{ref.size.3}" },
+        "card": { "$value": "{ref.size.6}" }
+      },
+      "control-height": { "$type": "dimension", "$value": "{ref.size.10}" }
+    }
+  }
+}

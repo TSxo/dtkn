@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/dtkn", "crates/dtkn-cli", "crates/dtkn-export"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/TSxo/dtkn"
+
+[workspace.dependencies]
+dtkn = { path = "crates/dtkn", version = "0.1.0" }
+dtkn-export = { path = "crates/dtkn-export", version = "0.1.0" }
+
+clap = { version = "4.6", features = ["derive"] }
+clap_complete = "4.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "preserve_order"] }
+toml = "1.1"
+
+criterion = "0.8"
+proptest = "1"
+
+[workspace.lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+mod_module_files = "deny"
+missing_docs_in_private_items = "deny"

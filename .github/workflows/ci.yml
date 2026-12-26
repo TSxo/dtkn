@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PROPTEST_CASES: "2048"
+
+jobs:
+  # Runs every check in the flake's development shell, so that CI uses the same
+  # versions of Rust and the other tools as local work.
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: nix develop --command bash -euo pipefail {0}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32
+
+      # Keeps the Nix store between runs, keyed by the pinned inputs.
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+
+      - name: Show the toolchain
+        run: |
+          rustc --version --verbose
+          cargo --version
+          rustfmt --version
+          rumdl --version
+          biome --version
+          taplo --version
+          mdbook --version
+
+      - name: Check formatting
+        run: just fmt-check
+
+      # Checks every TOML file, and each dtkn.toml against dtkn.schema.json.
+      - name: Check TOML
+        run: just toml
+
+      - name: Check Clippy
+        run: just clippy
+
+      - name: Test
+        run: just test
+
+      - name: Build documentation
+        run: just doc
+
+      - name: Build the guide
+        run: just docs
+
+      # Builds each crate from the files that would be published. If one is
+      # missing a file, this fails before it gets to crates.io.
+      - name: Package
+        run: cargo package --locked --workspace
+
+  # Builds the Nix package and runs the CLI's tests, using only files that Git
+  # tracks.
+  nix-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@v32
+
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-package-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock', 'nix/package.nix') }}
+          restore-prefixes-first-match: nix-package-${{ runner.os }}-
+
+      - name: Check the flake
+        run: nix flake check --print-build-logs
+
+  # Builds and tests with the oldest version of Rust that dtkn supports.
+  # Formatting and Clippy use only the newer version in the flake.
+  msrv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install the minimum supported Rust version
+        run: |
+          # The workspace's rust-version, which every crate inherits.
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          test -n "$msrv"
+          rustup toolchain install "$msrv" --profile minimal
+          echo "MSRV=$msrv" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: |
+          cargo +"$MSRV" test --locked --workspace --all-targets
+          cargo +"$MSRV" test --locked --workspace --doc

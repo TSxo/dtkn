@@ -1,0 +1,17 @@
+# Check only Markdown files. rustfmt wraps Rust doc comments, and rumdl would
+# undo that, because it counts the length of a line differently.
+
+[global]
+include = ["**/*.md"]
+extend-enable = ["MD060"]
+
+[MD013]
+line-length = 80
+tables = false
+code-blocks = false
+reflow = true
+reflow-mode = "normalize"
+
+[MD060]
+style = "aligned"
+max-width = 0

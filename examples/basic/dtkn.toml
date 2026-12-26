@@ -1,0 +1,19 @@
+# Settings for dtkn. Run `dtkn build` to write the files below, or `dtkn check`
+# to look for problems. Paths are relative to this file.
+#
+# Every setting: https://tsxo.github.io/dtkn/configuration.html
+
+# The tokens to read.
+source = "tokens.json"
+
+[[outputs]]
+path = "build/tokens.css"
+format = "css"
+
+# Stop the build if text is too hard to read on its background. Add a pair for
+# each text color you use.
+[lint.rules.low-contrast]
+level = "deny"
+pairs = [
+  { foreground = "color.text", background = "color.background" },
+]

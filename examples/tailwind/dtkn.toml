@@ -1,0 +1,25 @@
+# A Tailwind CSS v4 theme. Run `dtkn build`, then import build/theme.css after
+# Tailwind, as in app.css. Paths are relative to this file.
+source = "tokens.json"
+
+# Each line of the theme puts a group of tokens in one of Tailwind's namespaces.
+# For example, `color.brand.500` becomes `--color-brand-500`, which gives you
+# the class `bg-brand-500`.
+[[outputs]]
+path = "build/theme.css"
+format = "tailwind"
+
+[outputs.namespaces]
+color = "color"
+spacing = "space"
+radius = "radius"
+font = "font"
+text = "type"
+
+# Stop the build if text is too hard to read on its background.
+[lint.rules.low-contrast]
+level = "deny"
+pairs = [
+  { foreground = "color.brand.50", background = "color.brand.700" },
+  { foreground = "color.gray.900", background = "color.brand.50" },
+]

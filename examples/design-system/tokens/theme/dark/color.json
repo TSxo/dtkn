@@ -1,0 +1,32 @@
+{
+  "$description": "Dark theme colors: light text on dark surfaces, with lighter accents for contrast.",
+  "sys": {
+    "color": {
+      "$type": "color",
+      "background": { "$value": "{ref.palette.gray.950}" },
+      "surface": {
+        "default": { "$value": "{ref.palette.gray.900}" },
+        "raised": { "$value": "{ref.palette.gray.800}" },
+        "sunken": { "$value": "{ref.palette.gray.950}" }
+      },
+      "text": {
+        "default": { "$value": "{ref.palette.gray.50}" },
+        "muted": { "$value": "{ref.palette.gray.400}" },
+        "inverse": { "$value": "{ref.palette.gray.950}" }
+      },
+      "border": {
+        "default": { "$value": "{ref.palette.gray.800}" },
+        "strong": { "$value": "{ref.palette.gray.700}" }
+      },
+      "accent": {
+        "default": { "$value": "{ref.palette.blue.400}" },
+        "hover": { "$value": "{ref.palette.blue.300}" },
+        "text": { "$value": "{ref.palette.gray.950}" }
+      },
+      "danger": { "$value": "{ref.palette.red.400}" },
+      "success": { "$value": "{ref.palette.green.400}" },
+      "warning": { "$value": "{ref.palette.amber.400}" },
+      "focus": { "$value": "{ref.palette.blue.400}" }
+    }
+  }
+}

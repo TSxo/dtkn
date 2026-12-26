@@ -1,0 +1,7 @@
+# The version of Rust that rustup and the Nix flake use. Only formatting needs a
+# nightly version, for the options in rustfmt.toml. The flake's development
+# shell has one. With rustup, run `cargo +nightly fmt`.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy", "rust-analyzer", "rust-src"]
