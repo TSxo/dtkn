@@ -320,17 +320,40 @@ fn font_family(family: &FontFamily) -> Expression {
         "fangsong",
     ];
 
-    let quoted = |name: &String| {
+    let written = |name: &String| {
         if GENERIC.contains(&name.as_str()) {
             name.clone()
         } else {
-            format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
+            quoted(name)
         }
     };
 
-    let names: Vec<String> = family.0.iter().map(quoted).collect();
+    let names: Vec<String> = family.0.iter().map(written).collect();
 
     text(names.join(", "))
+}
+
+/// Write text as a CSS string, in double quotes.
+fn quoted(text: &str) -> String {
+    let mut css = String::from("\"");
+
+    for character in text.chars() {
+        match character {
+            '"' | '\\' => css.extend(['\\', character]),
+            _ if character.is_control() => css.push_str(&escape_control(character)),
+            _ => css.push(character),
+        }
+    }
+
+    css.push('"');
+
+    css
+}
+
+/// Write a control character, such as a line break, as its code. CSS doesn't
+/// allow a line break in a string or a name. The space ends the code.
+pub(super) fn escape_control(character: char) -> String {
+    format!("\\{:x} ", u32::from(character))
 }
 
 /// The CSS keyword for a line style. CSS cannot draw an exact dash pattern, so
@@ -387,6 +410,15 @@ mod tests {
         let css = stylesheet(&parse(document), &Options::default());
 
         declarations(&css.expect("the tokens can be written"))
+    }
+
+    #[test]
+    fn escapes_what_a_string_cannot_hold() {
+        let document = json!({
+            "font": { "$type": "fontFamily", "$value": ["a\nb", "c\"d\\e", "serif"] },
+        });
+
+        assert_eq!(css(&document), [r#"--font: "a\a b", "c\"d\\e", serif;"#]);
     }
 
     #[test]

@@ -8,6 +8,7 @@ mod init;
 mod lint;
 mod migrate;
 mod output;
+mod paths;
 mod report;
 mod select;
 mod source;

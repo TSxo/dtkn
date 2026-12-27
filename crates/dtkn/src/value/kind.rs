@@ -1,4 +1,6 @@
-//! A token's `$type`.
+//! A token's `$type`, and the parts that a value of each type has.
+
+use serde_json::Value as Json;
 
 /// Define an enum of names from one list, so that its variants, `ALL`, and
 /// `name` always agree. Each variant is written as its name.
@@ -118,6 +120,33 @@ pub const fn parts(kind: Type) -> &'static [(&'static str, Type)] {
         ],
         _ => &[],
     }
+}
+
+/// The places in a value that can each be a reference to a token: the parts of
+/// an object, the items of a list of shadows or gradient stops, and the lengths
+/// of a dash pattern. Each has its JSON Pointer, its type, and what is there.
+///
+/// A place can have places of its own, such as the `color` of a shadow in a
+/// list.
+pub fn places(kind: Type, value: &Json) -> Vec<(String, Type, &Json)> {
+    let (list, at, item) = match (kind, value) {
+        (Type::Shadow | Type::Gradient, Json::Array(items)) => (items, "", kind),
+        (Type::StrokeStyle, _) => match value.get("dashArray") {
+            Some(Json::Array(lengths)) => (lengths, "/dashArray", Type::Dimension),
+            _ => return Vec::new(),
+        },
+        _ => {
+            return parts(kind)
+                .iter()
+                .filter_map(|&(name, part)| Some((format!("/{name}"), part, value.get(name)?)))
+                .collect();
+        }
+    };
+
+    list.iter()
+        .enumerate()
+        .map(|(index, value)| (format!("{at}/{index}"), item, value))
+        .collect()
 }
 
 #[cfg(test)]

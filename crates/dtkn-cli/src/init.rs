@@ -13,7 +13,6 @@
 //! `examples/themes` are what this writes with no flags and with `--themes`. A
 //! test checks that they stay the same.
 
-mod paths;
 mod plan;
 mod write;
 

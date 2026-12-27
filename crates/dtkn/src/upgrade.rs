@@ -17,8 +17,9 @@ use crate::error::{Code, Error, Problem};
 use crate::json::{Object, is_token, without_mark};
 use crate::lint::repeated_keys;
 use crate::path::{self, child, reference};
+use crate::pointer::split;
 use crate::value::color::hex;
-use crate::value::{Type, parts};
+use crate::value::{Type, places};
 
 /// The result of [`upgrade()`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -109,7 +110,7 @@ pub fn document(root: &Object) -> (Object, Vec<Problem>) {
 /// `None` if there are none.
 pub fn value(kind: Type, json: &Json) -> Option<(Json, Vec<Found>)> {
     let mut found = Vec::new();
-    let upgraded = convert(kind, json, &mut Vec::new(), &mut found)?;
+    let upgraded = convert(kind, json, "", &mut found)?;
 
     Some((upgraded, found))
 }
@@ -182,93 +183,41 @@ fn own_type(object: &Object) -> Option<Type> {
 }
 
 /// Convert the strings from an earlier draft in a value. `None` if there are
-/// none. `at` is the path from the token's value to `json`.
-fn convert(kind: Type, json: &Json, at: &mut Vec<String>, found: &mut Vec<Found>) -> Option<Json> {
+/// none. `at` is the JSON Pointer from the token's value to `json`.
+fn convert(kind: Type, json: &Json, at: &str, found: &mut Vec<Found>) -> Option<Json> {
     if reference(json).is_some() {
         return None;
     }
 
-    match (kind, json) {
-        (Type::Color, Json::String(text)) => leaf(text, color(text), at, found),
-        (Type::Dimension, Json::String(text)) => {
-            leaf(text, measure(text, &["px", "rem"]), at, found)
-        }
-        (Type::Duration, Json::String(text)) => leaf(text, measure(text, &["ms", "s"]), at, found),
-        (Type::StrokeStyle, Json::Object(object)) => {
-            let Some(Json::Array(lengths)) = object.get("dashArray") else {
-                return None;
-            };
+    if let Json::String(text) = json {
+        let upgraded = match kind {
+            Type::Color => color(text),
+            Type::Dimension => measure(text, &["px", "rem"]),
+            Type::Duration => measure(text, &["ms", "s"]),
+            _ => None,
+        }?;
 
-            at.push("dashArray".to_owned());
-            let lengths = items(Type::Dimension, lengths, at, found);
-            at.pop();
+        found.push(Found {
+            within: split(at).unwrap_or_default(),
+            written: text.clone(),
+        });
 
-            let mut object = object.clone();
-            object.insert("dashArray".to_owned(), lengths?);
-
-            Some(Json::Object(object))
-        }
-        (Type::Shadow | Type::Gradient, Json::Array(layers)) => items(kind, layers, at, found),
-        (_, Json::Object(object)) => fields(object, kind, at, found),
-        _ => None,
-    }
-}
-
-/// Convert the parts of an object. `None` if nothing changes. `at` is the place
-/// of the object.
-fn fields(
-    object: &Map<String, Json>,
-    kind: Type,
-    at: &mut Vec<String>,
-    found: &mut Vec<Found>,
-) -> Option<Json> {
-    let mut upgraded = object.clone();
-    let mut changed = false;
-
-    for &(name, kind) in parts(kind) {
-        let Some(part) = object.get(name) else {
-            continue;
-        };
-
-        at.push(name.to_owned());
-
-        if let Some(part) = convert(kind, part, at, found) {
-            upgraded.insert(name.to_owned(), part);
-            changed = true;
-        }
-
-        at.pop();
+        return Some(upgraded);
     }
 
-    changed.then_some(Json::Object(upgraded))
-}
+    let mut upgraded = None;
 
-/// Convert the items of a list, such as the layers of a shadow. `None` if
-/// nothing changes. `kind` is the type of each item.
-fn items(kind: Type, list: &[Json], at: &mut Vec<String>, found: &mut Vec<Found>) -> Option<Json> {
-    let mut changed = false;
-    let mut upgraded = Vec::with_capacity(list.len());
-
-    for (index, item) in list.iter().enumerate() {
-        at.push(index.to_string());
-
-        let item = convert(kind, item, at, found);
-
-        at.pop();
-        changed |= item.is_some();
-        upgraded.push(item.unwrap_or_else(|| list[index].clone()));
+    for (place, kind, part) in places(kind, json) {
+        if let Some(part) = convert(kind, part, &format!("{at}{place}"), found)
+            && let Some(old) = upgraded
+                .get_or_insert_with(|| json.clone())
+                .pointer_mut(&place)
+        {
+            *old = part;
+        }
     }
 
-    changed.then_some(Json::Array(upgraded))
-}
-
-/// If a string was converted, add its place to `found`. Returns `upgraded`.
-fn leaf(text: &str, upgraded: Option<Json>, at: &[String], found: &mut Vec<Found>) -> Option<Json> {
-    let upgraded = upgraded?;
-
-    found.push(Found { within: at.to_vec(), written: text.to_owned() });
-
-    Some(upgraded)
+    upgraded
 }
 
 /// Convert a hex color to an sRGB color that keeps the six-digit hex code.

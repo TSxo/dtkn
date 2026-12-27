@@ -5,6 +5,7 @@ use std::io::{ErrorKind, Write as _};
 use std::path::{Path, PathBuf};
 
 use crate::failure::Failure;
+use crate::paths::Target;
 
 /// Write a file, creating its directory if needed.
 pub fn write(path: &Path, text: &str) -> Result<(), Failure> {
@@ -20,14 +21,12 @@ pub fn write(path: &Path, text: &str) -> Result<(), Failure> {
 /// Fail if writing `output` would replace one of the files in `read`, even
 /// through a link.
 pub fn refuse_to_replace(output: &Path, read: &[PathBuf]) -> Result<(), Failure> {
-    // A file that does not exist has nothing to lose.
-    let Ok(replaced) = output.canonicalize() else {
-        return Ok(());
-    };
+    let failed = |error| Failure::File { path: output.to_owned(), error };
+    let replaced = Target::of(output).map_err(failed)?;
 
     if read
         .iter()
-        .any(|path| path.canonicalize().is_ok_and(|path| path == replaced))
+        .any(|path| Target::of(path).is_ok_and(|read| read.is(&replaced)))
     {
         return Err(Failure::Usage(format!(
             "{}: this output would replace a file that dtkn reads",

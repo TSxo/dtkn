@@ -57,6 +57,11 @@ about 3.5:1 in Chrome. This affects the [`low-contrast`](lints.md#low-contrast)
 and [`hex-mismatch`](lints.md#hex-mismatch) rules. CSS output isn't affected,
 because it keeps the color as you wrote it.
 
+**There is a limit on how much can be copied.** `$extends` and references copy
+what they name, so a small file can describe a huge one. dtkn stops with an
+error if they copy more than 500,000 values, or 32 MB of text. What you write in
+the file doesn't count, and real design systems stay far below this.
+
 ## Resolver documents
 
 **A set and a modifier can have the same name** if they are defined under `sets`

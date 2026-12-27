@@ -216,14 +216,16 @@ fn load(dir: &Path, source: &str) -> Result<String, String> {
 }
 
 /// Whether a text is a resolver document. It is one if it has a
-/// `resolutionOrder`, or a `version` string, which a token file cannot have. A
-/// resolver document without a resolution order is then reported as one.
+/// `resolutionOrder` list, or a `version` string, which a token file cannot
+/// have. A resolver document without a resolution order is then reported as
+/// one.
 pub fn is_resolver(text: &str) -> bool {
     // Some editors on Windows put a byte order mark at the start.
     let text = text.strip_prefix('\u{feff}').unwrap_or(text);
 
     serde_json::from_str::<Json>(text).is_ok_and(|json| {
-        json.get("resolutionOrder").is_some() || json.get("version").is_some_and(Json::is_string)
+        json.get("resolutionOrder").is_some_and(Json::is_array)
+            || json.get("version").is_some_and(Json::is_string)
     })
 }
 
@@ -297,6 +299,10 @@ mod tests {
 
         assert!(!is_resolver(
             r#"{ "version": { "$type": "number", "$value": 1 } }"#
+        ));
+
+        assert!(!is_resolver(
+            r#"{ "resolutionOrder": { "$type": "number", "$value": 1 } }"#
         ));
 
         assert!(!is_resolver(r#"{ "color": {} }"#));

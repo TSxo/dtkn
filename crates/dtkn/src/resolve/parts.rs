@@ -1,12 +1,12 @@
 //! Find which tokens a value refers to, so that exporters can keep the
 //! references.
 
-use serde_json::{Map, Value as Json};
+use serde_json::Value as Json;
 
 use super::place::{Place, locate, whole};
 use crate::pointer::{join, pointer};
 use crate::tree::PartReference;
-use crate::value::{Type, parts};
+use crate::value::{Type, places};
 use crate::walk::Index;
 
 /// The references in the parts of a value, each with its place as a JSON
@@ -15,46 +15,22 @@ use crate::walk::Index;
 /// - `/color` in a border
 /// - `/0/color` in the first shadow of a list
 /// - `/1` for the whole second item
-/// - `/dashArray/0` in a stroke style
+/// - `/dashArray/0` in a stroke style, or `/style/dashArray/0` in a border
 ///
 /// The value must already be resolved, so every reference is known to be valid.
 pub(super) fn part_references(index: &Index, kind: Type, value: &Json) -> Vec<PartReference> {
-    let target = |value: &Json| whole(index, value).ok().flatten();
     let mut found = Vec::new();
 
-    let fields = |object: &Map<String, Json>, at: &str, found: &mut Vec<_>| {
-        for &(name, _) in parts(kind) {
-            if let Some(token) = object.get(name).and_then(target) {
-                found.push(PartReference { at: format!("{at}/{name}"), token });
-            }
+    for (at, kind, part) in places(kind, value) {
+        if let Some(token) = whole(index, part).ok().flatten() {
+            found.push(PartReference { at, token });
+            continue;
         }
-    };
 
-    match value {
-        Json::Array(items) if matches!(kind, Type::Shadow | Type::Gradient) => {
-            for (position, item) in items.iter().enumerate() {
-                match (target(item), item) {
-                    (Some(token), _) => {
-                        found.push(PartReference { at: format!("/{position}"), token });
-                    }
-                    (None, Json::Object(object)) => {
-                        fields(object, &format!("/{position}"), &mut found);
-                    }
-                    (None, _) => {}
-                }
-            }
+        for mut inner in part_references(index, kind, part) {
+            inner.at.insert_str(0, &at);
+            found.push(inner);
         }
-        Json::Object(object) if kind == Type::StrokeStyle => {
-            if let Some(Json::Array(lengths)) = object.get("dashArray") {
-                for (position, length) in lengths.iter().enumerate() {
-                    if let Some(token) = target(length) {
-                        found.push(PartReference { at: format!("/dashArray/{position}"), token });
-                    }
-                }
-            }
-        }
-        Json::Object(object) => fields(object, "", &mut found),
-        _ => {}
     }
 
     found
@@ -110,10 +86,159 @@ pub(super) fn pointer_references(
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
+    use serde_json::{Value as Json, json};
 
-    use crate::PartReference;
     use crate::test_support::{black, document, px};
+    use crate::value::Type;
+    use crate::{Options, PartReference, Rule, parse_with};
+
+    /// The JSON Pointer to everything inside a value.
+    fn everywhere(value: &Json, at: &str, found: &mut Vec<String>) {
+        let inside: Vec<(String, &Json)> = match value {
+            Json::Object(object) => object
+                .iter()
+                .map(|(key, value)| (key.clone(), value))
+                .collect(),
+            Json::Array(items) => (0..)
+                .zip(items)
+                .map(|(index, value): (usize, _)| (index.to_string(), value))
+                .collect(),
+            _ => Vec::new(),
+        };
+
+        for (key, value) in inside {
+            let at = format!("{at}/{key}");
+
+            everywhere(value, &at, found);
+            found.push(at);
+        }
+    }
+
+    /// A value of each type that has parts, and the places where a token can
+    /// stand for one.
+    fn composites() -> Vec<(Type, Json, &'static str)> {
+        let line = json!({ "dashArray": [px(1.0), px(2.0)], "lineCap": "round" });
+
+        let shadow = json!({
+            "color": black(), "offsetX": px(1.0), "offsetY": px(2.0), "blur": px(3.0), "spread": px(4.0),
+        });
+
+        vec![
+            (Type::StrokeStyle, line.clone(), "/dashArray/0 /dashArray/1"),
+            (
+                Type::Border,
+                json!({ "color": black(), "width": px(1.0), "style": line }),
+                "/color /style /style/dashArray/0 /style/dashArray/1 /width",
+            ),
+            (
+                Type::Shadow,
+                shadow.clone(),
+                "/blur /color /offsetX /offsetY /spread",
+            ),
+            (
+                Type::Shadow,
+                json!([shadow]),
+                "/0 /0/blur /0/color /0/offsetX /0/offsetY /0/spread",
+            ),
+            (
+                Type::Gradient,
+                json!([
+                    { "color": black(), "position": 0.25 },
+                    { "color": black(), "position": 0.75 },
+                ]),
+                "/0 /0/color /0/position /1 /1/color /1/position",
+            ),
+            (
+                Type::Transition,
+                json!({
+                    "duration": { "value": 1, "unit": "s" },
+                    "delay": { "value": 2, "unit": "s" },
+                    "timingFunction": [0.25, 0.5, 0.75, 1],
+                }),
+                "/delay /duration /timingFunction",
+            ),
+            (
+                Type::Typography,
+                json!({
+                    "fontFamily": ["Inter", "serif"], "fontSize": px(16.0), "fontWeight": 400,
+                    "letterSpacing": px(1.0), "lineHeight": 1.5,
+                }),
+                "/fontFamily /fontSize /fontWeight /letterSpacing /lineHeight",
+            ),
+        ]
+    }
+
+    /// Resolving, recording, and linting must agree about where a reference can
+    /// be. This puts one everywhere in a value of each type, as each type, and
+    /// checks the ones that are resolved.
+    #[test]
+    fn records_and_lints_every_reference_that_is_resolved() {
+        let alias = json!(["{", "part", "}"].concat());
+        let pointer = json!({ "$ref": "#/part/$value" });
+
+        for (kind, value, expected) in composites() {
+            let mut places = Vec::new();
+            everywhere(&value, "", &mut places);
+            places.sort_unstable();
+
+            for reference in [&alias, &pointer] {
+                let mut recorded = Vec::new();
+
+                for (at, part) in places
+                    .iter()
+                    .flat_map(|at| Type::ALL.iter().map(move |part| (at, part)))
+                {
+                    let mut referring = value.clone();
+                    let inside = referring.pointer_mut(at).expect("the place exists");
+                    let mut own = std::mem::replace(inside, reference.clone());
+
+                    // The value of a gradient is always a list.
+                    if *part == Type::Gradient {
+                        own = json!([own]);
+                    }
+
+                    let text = json!({
+                        "whole": { "$type": kind.name(), "$value": value },
+                        "part": { "$type": part.name(), "$deprecated": true, "$value": own },
+                        "token": { "$type": kind.name(), "$value": referring },
+                    });
+
+                    let Ok(parsed) = parse_with(&text.to_string(), &Options::default().lint(true))
+                    else {
+                        continue;
+                    };
+
+                    let token = parsed.tokens.token("token").expect("the token exists");
+                    let whole = parsed.tokens.token("whole").expect("the token exists");
+
+                    assert_eq!(token.value, whole.value, "{at}: {reference}");
+
+                    let found: Vec<&str> = token
+                        .parts
+                        .iter()
+                        .chain(&token.pointers)
+                        .map(|part| part.at.as_str())
+                        .collect();
+
+                    assert_eq!(found, [at.as_str()], "{reference}");
+
+                    assert!(
+                        parsed
+                            .warnings
+                            .iter()
+                            .any(|note| note.rule() == Some(Rule::DeprecatedReference)
+                                && note.path() == "token"),
+                        "{at}: {reference} is not linted"
+                    );
+
+                    recorded.extend(token.parts.iter().map(|part| part.at.clone()));
+                }
+
+                // Without this, a place that is wrongly refused would pass.
+                assert_eq!(recorded.join(" "), expected, "{kind}: {reference}");
+            }
+        }
+    }
 
     #[test]
     fn records_where_parts_refer_to_tokens() {

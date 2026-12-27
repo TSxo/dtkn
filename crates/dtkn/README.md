@@ -87,10 +87,11 @@ Each `Problem` has a message, the path of the token, and its line and column.
 Each token is resolved once, no matter how many others refer to it.
 [benches/README.md](benches/README.md) describes the benchmarks.
 
-`$extends` can describe a huge document in a few lines, so the library stops
-with an error after copying a million members. It can also stop at a chain of
-more than 100 references or 200 `$extends`, far longer than a real design system
-has.
+`$extends` and references copy what they name, so a small file can describe a
+huge document. The library stops with an error if they copy more than 500,000
+values, or 32 MB of text. What is written in the file doesn't count. It can also
+stop at a chain of more than 100 references or 200 `$extends`. All of these are
+far more than a real design system needs.
 
 ## Licenses
 

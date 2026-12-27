@@ -49,8 +49,11 @@ pub enum Language {
 /// ```
 #[must_use]
 pub fn module(group: &Group, language: Language) -> String {
-    // JSON is also valid JavaScript. `#` indents it.
-    let object = format!("{:#}", values(group));
+    // `#` indents the JSON. It is also JavaScript, except that `__proto__` as a
+    // plain key would set the object's prototype. This matches only a whole
+    // key, because a quote inside a string comes after a backslash, not a
+    // space.
+    let object = format!("{:#}", values(group)).replace(" \"__proto__\": ", " [\"__proto__\"]: ");
 
     match language {
         Language::JavaScript => format!("export const tokens = {object};\n"),
@@ -85,6 +88,36 @@ mod tests {
     use serde_json::json;
 
     use super::{Language, module};
+
+    /// As a plain key, `__proto__` would set the prototype, and the token would
+    /// be lost.
+    #[test]
+    fn keeps_tokens_named_proto() {
+        let group = dtkn::parse(
+            r#"{
+                "__proto__": { "$type": "number", "$value": 1 },
+                "a": { "__proto__": { "b": { "$type": "number", "$value": 2 } } },
+                "c": { "$type": "fontFamily", "$value": " \"__proto__\": x" },
+                "d \"__proto__": { "$type": "number", "$value": 3 }
+            }"#,
+        )
+        .expect("the document is valid");
+
+        assert_eq!(
+            module(&group, Language::JavaScript),
+            r#"export const tokens = {
+  ["__proto__"]: 1,
+  "a": {
+    ["__proto__"]: {
+      "b": 2
+    }
+  },
+  "c": " \"__proto__\": x",
+  "d \"__proto__": 3
+};
+"#
+        );
+    }
 
     #[test]
     fn exports_values_in_the_shape_of_the_document() {

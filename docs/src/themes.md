@@ -196,6 +196,9 @@ Colors that differ have both values, and everything else is written once:
 Colors inside shadows, borders, and gradients work too, and so does the
 `tailwind` format.
 
+If keeping every reference would make two colors refer to each other, dtkn
+writes the value of one of them.
+
 The browser chooses by the `color-scheme` of the page, so your own CSS must set
 it. **Without it, everyone gets the light colors.** This follows the system,
 unless an element has `data-theme`:

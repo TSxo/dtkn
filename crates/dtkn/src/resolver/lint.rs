@@ -7,6 +7,7 @@ use std::fmt::Display;
 
 use super::merge::Merged;
 use super::{Modifier, Resolver, Step};
+use crate::budget::Budget;
 use crate::error::{Error, Problem};
 use crate::json::{Object, is_group, is_token, merge};
 use crate::path::child;
@@ -382,7 +383,9 @@ fn token_paths(tokens: &Object, over: Option<&Object>) -> Vec<String> {
         merge(&mut document, name, value.clone());
     }
 
-    let expanded = extend::expand(&document).unwrap_or(Cow::Borrowed(&document));
+    let expanded =
+        extend::expand(&document, &mut Budget::default()).unwrap_or(Cow::Borrowed(&document));
+
     let mut found = Vec::new();
     collect("", &expanded, &mut found);
 

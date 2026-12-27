@@ -54,8 +54,10 @@ The binary is `dtkn` and its configuration is `dtkn.toml`.
   nursery denied, broken rustdoc links denied, and `mod_module_files` denied, so
   use `foo.rs` and `foo/` rather than `mod.rs`. Prefer a focused
   `#[expect(…, reason = "…")]` over a broad allowance.
-- Keep unit tests in the file they test. Integration tests are for the public
-  API, the CLI, the conformance suite, and property tests.
+- Keep unit tests in the file they test, or in `tests.rs` beside it if they make
+  the file hard to read, as in `config/tests.rs`. The tests of the command are
+  in `crates/dtkn-cli/tests/cli`, one file for each command. Integration tests
+  are for the public API, the CLI, the conformance suite, and property tests.
 - Leave a blank line between documented struct fields and enum variants.
 - In function bodies, leave a blank line before and after a statement that spans
   several lines, and before the value a function returns. Keep short one-line

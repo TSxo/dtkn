@@ -138,6 +138,9 @@ pub fn stylesheet(group: &Group, options: &Options) -> Result<String, Error> {
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 ///
+/// If keeping every reference would make two colors refer to each other, one is
+/// written as its value.
+///
 /// # Errors
 ///
 /// - [`Error::Mismatched`]: some tokens are in only one of the themes, or
@@ -269,6 +272,38 @@ mod tests {
                 "--gap: 1;",
                 "--paper: light-dark(var(--white), var(--black));",
                 "--ink: light-dark(var(--black), oklch(0.9 0 0));",
+            ]
+        );
+    }
+
+    /// Together, the themes would make `a` lead to `b` and `b` lead to `a`,
+    /// which makes both invalid in CSS.
+    #[test]
+    fn writes_a_value_where_two_themes_would_make_a_circle() {
+        let white = color("oklch", &json!([1, 0, 0]));
+        let black = color("oklch", &json!([0, 0, 0]));
+
+        let light = json!({
+            "a": { "$value": "{link}" },
+            "link": { "$value": "{b}" },
+            "b": white,
+            "text": { "$value": "{a}" },
+        });
+
+        let dark = json!({
+            "a": black,
+            "link": { "$value": "{b}" },
+            "b": { "$value": "{a}" },
+            "text": { "$value": "{b}" },
+        });
+
+        assert_eq!(
+            themed(&json!({}), &light, &dark).expect("the themes can be written"),
+            [
+                "--a: light-dark(oklch(1 0 0), oklch(0 0 0));",
+                "--link: var(--b);",
+                "--b: light-dark(oklch(1 0 0), var(--a));",
+                "--text: light-dark(var(--a), var(--b));",
             ]
         );
     }

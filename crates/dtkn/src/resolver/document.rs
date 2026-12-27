@@ -61,6 +61,10 @@ pub struct Resolver {
     /// The sources of each set, by name.
     pub(super) sets: BTreeMap<String, Vec<Source>>,
 
+    /// The document's `modifiers`, including those that `resolutionOrder`
+    /// leaves out.
+    pub(super) modifiers: BTreeMap<String, Modifier>,
+
     /// The sets and modifiers of `resolutionOrder`.
     pub(super) order: Vec<Step>,
 
@@ -109,8 +113,8 @@ impl Resolver {
     }
 
     /// The path of each token file that the document names, as it writes them.
-    /// Includes the files of every context. Each is listed once, in
-    /// alphabetical order.
+    /// Includes the files of every context, and of sets and modifiers that the
+    /// resolution order leaves out. Each is listed once, in alphabetical order.
     pub fn files(&self) -> impl Iterator<Item = &str> {
         let files: BTreeSet<&str> = self
             .sources()
@@ -136,18 +140,22 @@ impl Resolver {
             .collect()
     }
 
-    /// Every source in the document, including those of every context.
+    /// Every source in the document, including those of every context. One that
+    /// the resolution order refers to can be here twice.
     fn sources(&self) -> impl Iterator<Item = &Source> {
-        let ordered = self.order.iter().flat_map(|step| match step {
-            Step::Set { sources, .. } => vec![sources],
-            Step::Modifier { modifier, .. } => modifier
-                .contexts
-                .iter()
-                .map(|(_, sources)| sources)
-                .collect(),
+        let sets = self.order.iter().filter_map(|step| match step {
+            Step::Set { sources, .. } => Some(sources),
+            Step::Modifier { .. } => None,
         });
 
-        self.sets.values().chain(ordered).flatten()
+        let contexts = self
+            .modifiers
+            .values()
+            .chain(self.modifiers().map(|(_, modifier)| modifier))
+            .flat_map(|modifier| &modifier.contexts)
+            .map(|(_, sources)| sources);
+
+        self.sets.values().chain(sets).chain(contexts).flatten()
     }
 
     /// Combine the token files for a choice of contexts, and read the result.
@@ -321,6 +329,10 @@ mod tests {
                 "base": { "sources": [{ "$ref": "b.json#/tokens" }, { "$ref": "#/sets/more" }] },
                 "more": { "sources": [{ "$ref": "c.json" }] },
             },
+            "modifiers": { "unused": { "contexts": {
+                "off": [],
+                "on": [{ "$ref": "d.json" }],
+            } } },
             "resolutionOrder": [
                 { "$ref": "#/sets/base" },
                 { "type": "set", "name": "local", "sources": [{ "$ref": "b.json" }] },
@@ -333,7 +345,7 @@ mod tests {
 
         assert_eq!(
             all.files().collect::<Vec<_>>(),
-            ["a.json", "b.json", "c.json"]
+            ["a.json", "b.json", "c.json", "d.json"]
         );
     }
 

@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 
 use dtkn_export::tailwind::Namespace;
 
-use super::paths::relative;
 use crate::failure::Failure;
 use crate::output::{self, Format, Options};
+use crate::paths::relative;
 use crate::source::{self, Input, Source};
 
 /// The token file of a project without themes.

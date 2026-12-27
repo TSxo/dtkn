@@ -1,5 +1,6 @@
 //! Read a document with [`parse`], or with [`parse_with`] and [`Options`].
 
+use crate::budget::Budget;
 use crate::error::{Error, Problem};
 use crate::json::{Object, without_mark};
 use crate::lint::{self, Rule, repeated_keys};
@@ -24,12 +25,14 @@ use crate::{extend, path, resolve, upgrade, walk};
 ///
 /// To protect against documents built to use up memory, it also fails if:
 ///
-/// - `$extends` would copy more than a million members
+/// - `$extends` and references would copy more than 500,000 values, or 32 MB of
+///   text
 /// - a group extends another, which extends another, and so on, more than 200
 ///   times
 /// - a token refers to another, which refers to another, and so on, through
 ///   more than 100 tokens
 ///
+/// What is written in the document doesn't count toward the first, only copies.
 /// The last two count only groups and tokens that are written before the one
 /// they name. In the other order, a chain can be longer.
 pub fn parse(text: &str) -> Result<Group, Error> {
@@ -118,10 +121,11 @@ pub fn read(root: &Object, options: &Options, scope: lint::Scope) -> Result<Pars
 
 /// Run the three stages on a document that is already parsed as JSON.
 fn build(root: &Object) -> Result<Group, Error> {
-    let expanded = extend::expand(root)?;
+    let mut budget = Budget::default();
+    let expanded = extend::expand(root, &mut budget)?;
 
     walk::walk(&expanded)
-        .and_then(|draft| resolve::resolve(&draft))
+        .and_then(|draft| resolve::resolve(&draft, &mut budget))
         .map_err(|error| error.without_copies(root))
 }
 

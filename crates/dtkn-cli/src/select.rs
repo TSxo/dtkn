@@ -102,6 +102,31 @@ mod tests {
   }
 }"#;
 
+    #[test]
+    fn keeps_what_is_set_on_a_group() {
+        let text = r#"{
+  "g": {
+    "$type": "number", "$description": "Gaps", "$deprecated": "old", "$extensions": { "a": 1 },
+    "keep": { "$value": 1 },
+    "drop": { "$value": 2 }
+  },
+  "h": { "$extends": "{g}" }
+}"#;
+
+        let group = dtkn::parse(text).expect("the tokens are valid");
+
+        let mut selected = select(&group, &[], &["*.drop".to_owned()]).expect("the patterns match");
+
+        for (name, member) in &mut selected.members {
+            let mut whole = group.group(name).expect("the group exists").clone();
+            whole.members.retain(|(name, _)| name == "keep");
+
+            assert_eq!(*member, dtkn::Member::Group(whole));
+        }
+
+        assert_eq!(selected.members.len(), 2);
+    }
+
     /// The paths of the selected tokens.
     fn paths(include: &[&str], exclude: &[&str]) -> Result<Vec<String>, String> {
         let group = dtkn::parse(DOCUMENT).expect("the document is valid");
