@@ -118,6 +118,9 @@ Writes every output in `dtkn.toml`. It writes nothing if:
   the same CSS name
 - an output would replace `dtkn.toml`, or a file that your tokens are in
 
+If a file can't be written, for example because the disk is full, the outputs
+before it are already up to date.
+
 | Option          | What it does                                                         |
 | --------------- | -------------------------------------------------------------------- |
 | `--config PATH` | uses this configuration instead of `dtkn.toml`                       |

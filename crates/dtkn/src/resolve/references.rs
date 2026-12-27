@@ -1,12 +1,13 @@
 //! Follow the references in a document, resolving each token once.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use serde_json::{Map, Value as Json};
 
 use super::parts::{part_references, pointer_references};
 use super::place::{Place, descend, locate, whole};
+use crate::budget::{Budget, Size};
 use crate::error::{Code, Error, Result};
 use crate::path::child;
 use crate::pointer::pointer;
@@ -20,11 +21,13 @@ use crate::walk::{Draft, Entry, Index, Written};
 const MAX_CHAIN: usize = 100;
 
 /// Resolve every token in a document.
-pub fn resolve(root: &Draft) -> Result<Group> {
+pub fn resolve(root: &Draft, budget: &mut Budget) -> Result<Group> {
     let mut references = References {
         index: Index::new(root),
         stack: Vec::new(),
         resolved: HashMap::new(),
+        valid: HashSet::new(),
+        budget,
     };
 
     references.group(root, "")
@@ -43,6 +46,12 @@ struct References<'a> {
     /// of tokens that each refer to the one before in several parts would take
     /// exponential time.
     resolved: HashMap<String, (Type, Rc<Json>)>,
+
+    /// The paths of the tokens whose values are known to be valid.
+    valid: HashSet<String>,
+
+    /// How much more can be copied.
+    budget: &'a mut Budget,
 }
 
 impl References<'_> {
@@ -62,6 +71,11 @@ impl References<'_> {
             match member {
                 Ok(member) => members.push((name.clone(), member)),
                 Err(error) => problems.push(error),
+            }
+
+            // Every reference after this would fail too.
+            if self.budget.is_spent() {
+                break;
             }
         }
 
@@ -86,6 +100,12 @@ impl References<'_> {
     fn member(&mut self, written: &Written, path: &str) -> Result<Token> {
         let (kind, value) = self.token(path, path)?;
         let alias = self.alias(&written.value, path)?;
+
+        // Until here, the two tokens share the value.
+        if alias.is_some() {
+            self.count(&value, path)
+                .map_err(|error| error.inside(path, "$value"))?;
+        }
 
         let value =
             value::decode(kind, &value).map_err(|error| self.invalid(path, kind, &value, error))?;
@@ -205,11 +225,33 @@ impl References<'_> {
             ));
         }
 
-        // This gives the same problem as the token itself does, so it is listed
-        // once.
-        value::decode(kind, &value).map_err(|error| self.invalid(&target, kind, &value, error))?;
+        self.check(&target, kind, &value)?;
+        self.count(&value, path)?;
 
         Ok(Json::clone(&value))
+    }
+
+    /// Count a value that the token at `path` is about to copy, and fail if the
+    /// document has copied too much.
+    fn count(&mut self, value: &Json, path: &str) -> Result<()> {
+        self.budget
+            .copy(Size::of(value))
+            .map_err(|limit| Error::new(path, format!("$extends and references copy {limit}")))
+    }
+
+    /// Check the value of the token at `path` before it is copied into another.
+    /// Without this, a chain of tokens that each copy an invalid value twice
+    /// would double in size at every step.
+    ///
+    /// This gives the same problem as the token itself does, so it is listed
+    /// once.
+    fn check(&mut self, path: &str, kind: Type, value: &Json) -> Result<()> {
+        if !self.valid.contains(path) {
+            value::decode(kind, value).map_err(|error| self.invalid(path, kind, value, error))?;
+            self.valid.insert(path.to_owned());
+        }
+
+        Ok(())
     }
 
     /// The problem with a value that is not valid. It is reported at the token
@@ -406,12 +448,19 @@ impl References<'_> {
         let place = locate(&self.index, pointer).map_err(|message| Error::new(from, message))?;
 
         let (token, property, rest) = match place {
-            Place::Token(token) => return Ok(Json::clone(&self.token(&token, from)?.1)),
+            Place::Token(token) => (token, "$value".to_owned(), Vec::new()),
             Place::Inside { token, property, rest } => (token, property, rest),
         };
 
+        let mut copied = None;
+
         let value = match property.as_str() {
-            "$value" => self.token(&token, from)?.1,
+            "$value" => {
+                let (kind, value) = self.token(&token, from)?;
+                copied = Some(kind);
+
+                value
+            }
             "$type" => Rc::new(Json::from(self.token(&token, from)?.0.name())),
             "$description" => {
                 let written = self.index.token(&token);
@@ -429,10 +478,19 @@ impl References<'_> {
             }
         };
 
-        descend(&value, &rest)
-            .cloned()
+        let found = descend(&value, &rest)
             .filter(|found| !found.is_null())
-            .ok_or_else(|| Error::new(from, format!("refers to {pointer}, which does not exist")))
+            .ok_or_else(|| {
+                Error::new(from, format!("refers to {pointer}, which does not exist"))
+            })?;
+
+        if let Some(kind) = copied {
+            self.check(&token, kind, &value)?;
+        }
+
+        self.count(found, from)?;
+
+        Ok(found.clone())
     }
 }
 
@@ -441,6 +499,7 @@ mod tests {
     use serde_json::{Value as Json, json};
 
     use super::MAX_CHAIN;
+    use crate::budget::Budget;
     use crate::test_support::{black, document, number, problems, px, value};
     use crate::value::{
         Border, Color, ColorSpace, Component, Dimension, DimensionUnit, StrokeName, StrokeStyle,
@@ -794,6 +853,87 @@ mod tests {
 
     /// The parts of each token point to the token before it. If each pointer
     /// were followed again every time, this would take exponential time.
+    #[test]
+    fn reports_a_missing_place_in_an_invalid_value() {
+        let document = json!({
+            "bad": { "$type": "dimension", "$value": { "value": 1, "unit": "em" } },
+            "other": { "$type": "number", "$value": { "$ref": "#/bad/$value/typo" } },
+        });
+
+        assert_eq!(
+            problems(&document),
+            [
+                "bad: unknown variant `em`, expected `px` or `rem`",
+                "other: refers to #/bad/$value/typo, which does not exist",
+            ]
+        );
+    }
+
+    #[test]
+    fn counts_every_way_to_copy_a_value() {
+        // A size is 3 values.
+        let referring = [
+            json!({ "$type": "dimension", "$value": "{a}" }),
+            json!({ "$type": "dimension", "$value": { "$ref": "#/a/$value" } }),
+            json!({ "$type": "strokeStyle", "$value": { "dashArray": ["{a}"], "lineCap": "butt" } }),
+            json!({
+                "$type": "dimension",
+                "$value": { "value": { "$ref": "#/a/$value/value" }, "unit": "px" },
+            }),
+        ];
+
+        for (value, copied) in referring.into_iter().zip([3, 3, 3, 1]) {
+            let document = json!({
+                "a": { "$type": "dimension", "$value": px(1.0) },
+                "b": value,
+                "c": value,
+            });
+
+            let read = |values| {
+                let document = document.as_object().expect("the document is an object");
+                let draft = crate::walk::walk(document).expect("the document has tokens");
+
+                super::resolve(&draft, &mut Budget::new(values, usize::MAX))
+                    .map_err(|error| error.to_string())
+            };
+
+            assert!(read(copied * 2).is_ok(), "{value}");
+
+            assert_eq!(
+                read(copied * 2 - 1),
+                Err(format!(
+                    "c: $extends and references copy more than {} values",
+                    copied * 2 - 1
+                ))
+            );
+
+            // Only the first one over the limit is reported.
+            assert_eq!(
+                read(0),
+                Err("b: $extends and references copy more than 0 values".to_owned())
+            );
+        }
+    }
+
+    /// Each token would hold the one before twice, so the last would have 2^40
+    /// values.
+    #[test]
+    fn stops_at_an_invalid_value_before_copying_it() {
+        let mut document = json!({ "t0": { "$type": "number", "$value": { "a": 1, "b": 1 } } });
+
+        for index in 1..=40 {
+            let before = json!({ "$ref": format!("#/t{}/$value", index - 1) });
+
+            document[format!("t{index}")] =
+                json!({ "$type": "number", "$value": { "a": before, "b": before } });
+        }
+
+        assert_eq!(
+            problems(&document),
+            ["t0: invalid type: map, expected a number"]
+        );
+    }
+
     #[test]
     fn resolves_each_token_once() {
         let mut chain = serde_json::Map::new();

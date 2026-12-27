@@ -140,6 +140,7 @@
 
 pub mod value;
 
+mod budget;
 mod error;
 mod extend;
 mod json;

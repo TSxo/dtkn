@@ -27,7 +27,7 @@ pub(crate) use decode::decode;
 pub use dimension::{Dimension, DimensionUnit};
 pub use gradient::{Gradient, GradientStop};
 pub use kind::Type;
-pub(crate) use kind::parts;
+pub(crate) use kind::{parts, places};
 pub use motion::{CubicBezier, Duration, DurationUnit, Transition};
 use number::{number, numbers};
 pub use shadow::{Shadow, ShadowLayer};

@@ -20,7 +20,7 @@ use crate::{check, output};
 /// file instead. If there is a `[lint]` table, the lint rules run first.
 ///
 /// Nothing is written if a denied rule finds something, or if any output has a
-/// problem.
+/// problem. If a file can't be written, those before it already are.
 pub fn build(path: &Path, check: bool) -> Result<(), Failure> {
     let config = Config::read(path)?;
 

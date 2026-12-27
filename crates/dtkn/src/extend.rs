@@ -23,10 +23,8 @@
 //! A group cannot extend itself, a group that contains it, or a group that
 //! leads back to it.
 //!
-//! A few lines can describe a huge document. For example, if each group holds
-//! two groups that extend the one before, every level doubles the size. To stop
-//! this, expansion fails after copying [`MAX_MEMBERS`] members, or past
-//! [`MAX_DEPTH`] levels. Both are far more than a real design system needs.
+//! What is copied counts toward the document's [`Budget`]. Expansion also fails
+//! past [`MAX_DEPTH`] levels, far more than a real design system needs.
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
@@ -35,14 +33,11 @@ use std::{ptr, slice};
 
 use serde_json::Value as Json;
 
+use crate::budget::{Budget, Size};
 use crate::error::{Error, Result};
 use crate::json::{Object, is_group};
 use crate::path::{child, reference};
 use crate::pointer::{dotted, pointer};
-
-/// The most members that `$extends` may copy. Tokens, groups, and their
-/// properties all count.
-pub const MAX_MEMBERS: usize = 1_000_000;
 
 /// The most groups that can extend each other in a row, and the most groups
 /// that can be inside each other once everything is copied.
@@ -50,9 +45,9 @@ const MAX_DEPTH: usize = 200;
 
 /// Apply every `$extends` in the document. If it has none, there is nothing to
 /// copy.
-pub fn expand(root: &Object) -> Result<Cow<'_, Object>> {
+pub fn expand<'a>(root: &'a Object, budget: &mut Budget) -> Result<Cow<'a, Object>> {
     if extends_any(root) {
-        expand_within(root, MAX_MEMBERS).map(Cow::Owned)
+        expand_all(root, budget).map(Cow::Owned)
     } else {
         Ok(Cow::Borrowed(root))
     }
@@ -67,8 +62,8 @@ fn extends_any(group: &Object) -> bool {
         })
 }
 
-/// Apply every `$extends` in the document, copying at most `limit` members.
-fn expand_within(root: &Object, limit: usize) -> Result<Object> {
+/// Write the document with every `$extends` applied.
+fn expand_all(root: &Object, budget: &mut Budget) -> Result<Object> {
     let root = Layer { path: Rc::from(""), object: root, copied: false };
 
     let mut expander = Expander {
@@ -76,8 +71,7 @@ fn expand_within(root: &Object, limit: usize) -> Result<Object> {
         following: Vec::new(),
         extended: HashMap::new(),
         checked: HashSet::new(),
-        copied: 0,
-        limit,
+        budget,
     };
 
     // Look for problems where each `$extends` is written, before copying
@@ -136,11 +130,8 @@ struct Expander<'a> {
     /// The addresses of the groups that [`Self::find_cycles`] has finished.
     checked: HashSet<*const Object>,
 
-    /// How many members have been copied.
-    copied: usize,
-
-    /// How many members may be copied.
-    limit: usize,
+    /// How much more can be copied.
+    budget: &'a mut Budget,
 }
 
 impl<'a> Expander<'a> {
@@ -360,24 +351,17 @@ impl<'a> Expander<'a> {
         Ok(layers)
     }
 
-    /// Count a copied member, and fail if there are more than the limit.
+    /// Count a copied member, and fail if the document has copied too much.
     fn count(&mut self, name: &str, value: &Json) -> Result<()> {
         // The members of a group are counted when it is merged.
-        let inside = match value {
-            Json::Object(object) if is_group(name, object) => 0,
-            value => size(value),
+        let size = match value {
+            Json::Object(object) if is_group(name, object) => Size::empty(),
+            value => Size::of(value),
         };
 
-        self.copied = self.copied.saturating_add(1 + inside);
-
-        if self.copied > self.limit {
-            return Err(Error::new(
-                "",
-                format!("$extends copies more than {} members", self.limit),
-            ));
-        }
-
-        Ok(())
+        self.budget
+            .copy(size.named(name))
+            .map_err(|limit| Error::new("", format!("$extends copies {limit}")))
     }
 }
 
@@ -460,15 +444,6 @@ fn too_deep(group: &Layer) -> Error {
     )
 }
 
-/// How many members and items a value has, including those inside them.
-fn size(value: &Json) -> usize {
-    match value {
-        Json::Object(object) => object.len() + object.values().map(size).sum::<usize>(),
-        Json::Array(items) => items.len() + items.iter().map(size).sum::<usize>(),
-        _ => 0,
-    }
-}
-
 /// The property that a group uses to extend another: `$extends`, or a `$ref`
 /// beside members.
 fn key(object: &Object) -> Option<&'static str> {
@@ -522,6 +497,7 @@ fn extended_by_ref(object: &Object) -> Option<String> {
 mod tests {
     use serde_json::json;
 
+    use crate::budget::Budget;
     use crate::test_support::{document, lines, number, problems, px, value};
     use crate::value::{Dimension, DimensionUnit, Value};
 
@@ -759,9 +735,10 @@ mod tests {
             panic!("the document is an object");
         };
 
-        let error = super::expand_within(document, 1000).expect_err("the expansion is too large");
+        let error = super::expand(document, &mut Budget::new(1000, usize::MAX))
+            .expect_err("the expansion is too large");
 
-        assert_eq!(lines(&error), ["$extends copies more than 1000 members"]);
+        assert_eq!(lines(&error), ["$extends copies more than 1000 values"]);
     }
 
     /// Everything that is copied counts, wherever it is.
@@ -781,9 +758,11 @@ mod tests {
 
         for document in [lists, extensions] {
             let document = document.as_object().expect("is an object");
-            let error = super::expand_within(document, 500).expect_err("copies too much");
 
-            assert_eq!(lines(&error), ["$extends copies more than 500 members"]);
+            let error = super::expand(document, &mut Budget::new(500, usize::MAX))
+                .expect_err("copies too much");
+
+            assert_eq!(lines(&error), ["$extends copies more than 500 values"]);
         }
     }
 

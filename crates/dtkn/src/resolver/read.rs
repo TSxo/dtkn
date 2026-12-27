@@ -446,6 +446,7 @@ fn document(json: &Json, text: &str) -> Result<Resolver, Error> {
 
     let mut problems = Vec::new();
     let mut sets = BTreeMap::new();
+    let mut modifiers = BTreeMap::new();
 
     // The sets and modifiers that are not valid. Their problems are reported
     // once, not each time they are used.
@@ -464,13 +465,18 @@ fn document(json: &Json, text: &str) -> Result<Resolver, Error> {
     }
 
     for (name, modifier) in &document.modifiers {
-        if let Err(error) = reader.modifier(
+        match reader.modifier(
             modifier,
             &format!("modifiers.{name}"),
             &keys(&["modifiers", name]),
         ) {
-            problems.push(error);
-            invalid.insert(join("#/modifiers", name));
+            Ok((_, modifier)) => {
+                modifiers.insert(name.clone(), modifier);
+            }
+            Err(error) => {
+                problems.push(error);
+                invalid.insert(join("#/modifiers", name));
+            }
         }
     }
 
@@ -521,6 +527,7 @@ fn document(json: &Json, text: &str) -> Result<Resolver, Error> {
         name: document.name,
         description: document.description,
         sets,
+        modifiers,
         order,
         text: text.to_owned(),
     })

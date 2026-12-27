@@ -9,6 +9,15 @@ pub(super) enum Expression {
     /// A color, such as `oklch(0.2 0 0)`.
     Color(String),
 
+    /// A color for each theme, written as `light-dark()`.
+    LightDark {
+        /// The color in the light theme.
+        light: Box<Self>,
+
+        /// The color in the dark theme.
+        dark: Box<Self>,
+    },
+
     /// Anything else without parts, such as `4px`.
     Text(String),
 
@@ -50,13 +59,11 @@ impl Expression {
     pub(super) fn light_dark(self, dark: Self) -> Option<Self> {
         match (self, dark) {
             (light, dark) if light.is_color() && dark.is_color() => {
-                let (light, dark) = (light.to_string(), dark.to_string());
-
-                Some(Self::Color(if light == dark {
+                Some(if light.to_string() == dark.to_string() {
                     light
                 } else {
-                    format!("light-dark({light}, {dark})")
-                }))
+                    Self::LightDark { light: Box::new(light), dark: Box::new(dark) }
+                })
             }
             (Self::Reference { css, value }, Self::Reference { css: dark, .. }) if css == dark => {
                 Some(Self::Reference { css, value })
@@ -79,10 +86,19 @@ impl Expression {
         }
     }
 
+    /// The references in a color, as CSS. There is at most one for each theme.
+    pub(super) fn references(&self) -> Vec<&str> {
+        match self {
+            Self::Reference { css, .. } => vec![css],
+            Self::LightDark { light, dark } => [light.references(), dark.references()].concat(),
+            Self::Color(_) | Self::Text(_) | Self::List { .. } => Vec::new(),
+        }
+    }
+
     /// Whether this is a color, or a reference to one.
     fn is_color(&self) -> bool {
         match self {
-            Self::Color(_) => true,
+            Self::Color(_) | Self::LightDark { .. } => true,
             Self::Reference { value, .. } => value.is_color(),
             Self::Text(_) | Self::List { .. } => false,
         }
@@ -94,6 +110,7 @@ impl fmt::Display for Expression {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Color(css) | Self::Text(css) | Self::Reference { css, .. } => f.write_str(css),
+            Self::LightDark { light, dark } => write!(f, "light-dark({light}, {dark})"),
             Self::List { separator, items } => {
                 for (index, item) in items.iter().enumerate() {
                     if index > 0 {

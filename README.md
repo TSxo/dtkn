@@ -1,5 +1,12 @@
 # dtkn
 
+> [!NOTE]
+> dtkn was build with very heavy use of AI to solve a specific set of problems I
+> was having with other tools in my own projects.
+>
+> It is open source in the hope that others find it useful. I plan to maintain
+> it, but please use it at your own discretion.
+
 dtkn turns design tokens into code. You keep your colors, spacing, and type in
 JSON files, and dtkn checks them and writes CSS, Tailwind, JavaScript,
 TypeScript, or JSON.

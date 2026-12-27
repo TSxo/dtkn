@@ -1,12 +1,12 @@
 //! Write one rule: a selector, and a custom property for each token.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 use dtkn::{Group, Token, Value};
 
 use super::expression::Expression;
-use super::value::{Form, Part, Writer};
+use super::value::{Form, Part, Writer, escape_control};
 use crate::{Difference, Error, Mismatched};
 
 /// How to write one rule of custom properties.
@@ -32,6 +32,18 @@ pub type TypographyPart = (&'static str, Part);
 /// A property and its value.
 type Declaration = (String, Expression);
 
+/// A token that is ready to write.
+struct Written {
+    /// The token's path.
+    path: String,
+
+    /// Tokens with the same block are written together. See [`block`].
+    block: String,
+
+    /// The token's properties.
+    declarations: Vec<Declaration>,
+}
+
 /// Write one rule with a custom property for every token that `rule` has a name
 /// for, in the order written. A blank line goes between groups, and around each
 /// type style. If there is a dark theme, colors that differ in it become
@@ -43,9 +55,7 @@ type Declaration = (String, Expression);
 ///   differ in more than their colors.
 /// - [`Error::Collision`]: two tokens would get the same property.
 pub fn rule(group: &Group, dark: Option<&Group>, rule: &Rule) -> Result<String, Error> {
-    let mut css = format!("{} {{\n", rule.selector);
-    let mut declared = HashMap::new();
-    let mut previous = None;
+    let mut written = Vec::new();
     let mut mismatched = Vec::new();
 
     for (path, token) in group.tokens() {
@@ -66,6 +76,31 @@ pub fn rule(group: &Group, dark: Option<&Group>, rule: &Rule) -> Result<String, 
 
         let block = block(&path, token).to_owned();
 
+        written.push(Written { path, block, declarations });
+    }
+
+    let only_dark = dark
+        .map(Group::tokens)
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|(path, _)| (rule.names)(path).is_some() && group.token(path).is_none())
+        .map(|(path, _)| Mismatched { path, difference: Difference::OnlyDark });
+
+    mismatched.extend(only_dark);
+
+    if !mismatched.is_empty() {
+        return Err(Error::Mismatched(mismatched));
+    }
+
+    if dark.is_some() {
+        break_circles(&mut written);
+    }
+
+    let mut css = format!("{} {{\n", rule.selector);
+    let mut declared = HashMap::new();
+    let mut previous = None;
+
+    for Written { path, block, declarations } in written {
         if previous.as_ref().is_some_and(|previous| *previous != block) {
             css.push('\n');
         }
@@ -82,22 +117,68 @@ pub fn rule(group: &Group, dark: Option<&Group>, rule: &Rule) -> Result<String, 
         }
     }
 
-    let only_dark = dark
-        .map(Group::tokens)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|(path, _)| (rule.names)(path).is_some() && group.token(path).is_none())
-        .map(|(path, _)| Mismatched { path, difference: Difference::OnlyDark });
-
-    mismatched.extend(only_dark);
-
-    if !mismatched.is_empty() {
-        return Err(Error::Mismatched(mismatched));
-    }
-
     css.push_str("}\n");
 
     Ok(css)
+}
+
+/// Write a color's value where a reference would lead back to the color itself.
+///
+/// Neither theme has such a circle, but the two combined can. For example, `a`
+/// may refer to `b` in the light theme, and `b` to `a` in the dark one. CSS
+/// ignores both properties then, even though each theme uses only one of the
+/// references.
+fn break_circles(written: &mut [Written]) {
+    // Only colors differ between themes, and a color refers only to colors.
+    let mut references: HashMap<String, Vec<String>> = written
+        .iter()
+        .flat_map(|token| &token.declarations)
+        .map(|(name, value)| {
+            let found = value.references().into_iter().map(str::to_owned).collect();
+
+            (format!("var({name})"), found)
+        })
+        .collect();
+
+    for (name, value) in written.iter_mut().flat_map(|token| &mut token.declarations) {
+        // A reference that both themes have can't make a circle on its own.
+        let Expression::LightDark { light, dark } = value else {
+            continue;
+        };
+
+        let own = format!("var({name})");
+
+        for color in [light, dark] {
+            if let Expression::Reference { css, value } = &**color
+                && leads_to(&references, css, &own)
+            {
+                let value = value.clone();
+                *color = value;
+            }
+        }
+
+        let kept = value.references().into_iter().map(str::to_owned).collect();
+
+        references.insert(own, kept);
+    }
+}
+
+/// Whether following `references` from `start` leads to `target`.
+fn leads_to(references: &HashMap<String, Vec<String>>, start: &str, target: &str) -> bool {
+    let mut seen = HashSet::new();
+    let mut next = vec![start];
+
+    while let Some(at) = next.pop() {
+        if at == target {
+            return true;
+        }
+
+        if seen.insert(at) {
+            next.extend(references.get(at).into_iter().flatten().map(String::as_str));
+        }
+    }
+
+    false
 }
 
 /// The path that decides which tokens are written together, without a blank
@@ -187,6 +268,11 @@ pub fn property(prefix: Option<&str>, path: &str) -> String {
 /// such as spaces and slashes, are escaped.
 fn escape(segment: &str, into: &mut String) {
     for character in segment.chars() {
+        if character.is_control() {
+            into.push_str(&escape_control(character));
+            continue;
+        }
+
         let plain = character.is_ascii_alphanumeric() || matches!(character, '-' | '_');
 
         if !plain && character.is_ascii() {
@@ -212,6 +298,7 @@ mod tests {
                 "$type": "number",
                 "accent": { "$root": { "$value": 1 }, "muted": { "$value": 2 } },
                 "on surface/2": { "$value": 3 },
+                "two\nlines": { "$value": 4 },
             },
         }));
 
@@ -224,7 +311,8 @@ mod tests {
             [
                 "--color-accent: 1;",
                 "--color-accent-muted: 2;",
-                "--color-on\\ surface\\/2: 3;"
+                "--color-on\\ surface\\/2: 3;",
+                "--color-two\\a lines: 4;"
             ]
         );
 

@@ -194,7 +194,9 @@ pub struct Token {
     /// take its color from another token.
     ///
     /// Use these to keep references in your output, such as `1px solid
-    /// var(--palette-black)`. Empty if the whole value is a reference.
+    /// var(--palette-black)`. A part can be inside another, such as
+    /// `/style/dashArray/0` in a border. Empty if the whole value is a
+    /// reference.
     ///
     /// As with [`reference`](Self::reference), these are the tokens named in
     /// the document.
