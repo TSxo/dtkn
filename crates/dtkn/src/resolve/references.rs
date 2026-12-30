@@ -729,9 +729,11 @@ mod tests {
             "base": {
                 "blue": { "$type": "color", "$value": black() },
                 "a/b": number(2.0),
+                "c d": number(3.0),
             },
             "primary": { "$ref": "#/base/blue/$value" },
             "escaped": { "$ref": "#/base/a~1b/$value" },
+            "encoded": { "$ref": "#/base/c%20d/$value" },
         }));
 
         let primary = parsed.token("primary").expect("primary is a token");
@@ -739,6 +741,7 @@ mod tests {
         assert_eq!(primary.kind(), Type::Color);
         assert_eq!(primary.reference.as_deref(), Some("base.blue"));
         assert_eq!(value(&parsed, "escaped"), &Value::Number(2.0));
+        assert_eq!(value(&parsed, "encoded"), &Value::Number(3.0));
     }
 
     #[test]

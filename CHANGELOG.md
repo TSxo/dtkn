@@ -4,6 +4,19 @@ This file lists the changes in each version. All three crates share one version
 number and follow [Semantic Versioning][semver]. Before 1.0.0, a minor version
 may change the API.
 
+## 0.1.2 (2026-12-31)
+
+Changes:
+
+- In a resolver document, sources can refer to sets at most 1,000 times in one
+  combination. Before, sets that each referred to another one twice could make
+  dtkn load the same files a huge number of times.
+
+Fixes:
+
+- Pointers can be percent-encoded, so `#/brand%20x/$value` finds a token named
+  `brand x`. Writing the space still works.
+
 ## 0.1.1 (2026-12-27)
 
 Changes:
