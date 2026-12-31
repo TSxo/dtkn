@@ -1,6 +1,8 @@
 //! JSON Pointers, such as `#/color/blue/$value`, or `/color/blue/$value`
 //! without the `#`.
 
+use std::borrow::Cow;
+
 use serde_json::Value as Json;
 
 /// The JSON Pointer in a reference such as `{ "$ref": "#/color/blue/$value" }`.
@@ -23,25 +25,65 @@ pub fn segments(reference: &str) -> Result<Vec<String>, String> {
 
     let pointer = fragment(after, reference)?;
 
-    Ok(pointer.and_then(split).unwrap_or_default())
+    Ok(pointer
+        .and_then(|pointer| split(&pointer))
+        .unwrap_or_default())
 }
 
 /// The JSON Pointer in `after`, which is the part of `reference` after the `#`.
-/// `None` if it is empty, which means the whole document.
-pub fn fragment<'a>(after: &'a str, reference: &str) -> Result<Option<&'a str>, String> {
-    if after.is_empty() {
+/// See [`decode`]. `None` if it is empty, which means the whole document.
+pub fn fragment<'a>(after: &'a str, reference: &str) -> Result<Option<Cow<'a, str>>, String> {
+    let pointer = decode(after);
+
+    if pointer.is_empty() {
         Ok(None)
-    } else if !after.starts_with('/') {
+    } else if !pointer.starts_with('/') {
         Err(format!(
             "{reference} is not a JSON Pointer: # must be followed by /"
         ))
-    } else if split(after).is_none() {
+    } else if split(&pointer).is_none() {
         Err(format!(
             "{reference} is not a JSON Pointer: ~ must be followed by 0 or 1"
         ))
     } else {
-        Ok(Some(after))
+        Ok(Some(pointer))
     }
+}
+
+/// Replace percent-encoded characters, such as `%20` for a space. JSON Pointers
+/// after a `#` can have them (RFC 6901, section 6).
+///
+/// A `%` without two hexadecimal digits after it stays, so that a name such as
+/// `50%` can be written as it is.
+pub fn decode(text: &str) -> Cow<'_, str> {
+    if !text.contains('%') {
+        return Cow::Borrowed(text);
+    }
+
+    let mut bytes = Vec::with_capacity(text.len());
+    let mut rest = text.as_bytes();
+
+    while let [byte, after @ ..] = rest {
+        if let (b'%', Some((digits, after))) = (byte, after.split_first_chunk())
+            && let Some(decoded) = hex(*digits)
+        {
+            bytes.push(decoded);
+            rest = after;
+        } else {
+            bytes.push(*byte);
+            rest = after;
+        }
+    }
+
+    // If the result is not text, nothing was meant to be decoded.
+    String::from_utf8(bytes).map_or(Cow::Borrowed(text), Cow::Owned)
+}
+
+/// The byte that two hexadecimal digits stand for.
+fn hex(digits: [u8; 2]) -> Option<u8> {
+    let [high, low] = digits.map(|digit| char::from(digit).to_digit(16));
+
+    u8::try_from(high? * 16 + low?).ok()
 }
 
 /// The segments of a JSON Pointer without a `#`, such as `/color/blue`.
@@ -125,6 +167,30 @@ mod tests {
         assert_eq!(
             segments("#/a//b"),
             Ok(vec!["a".to_owned(), String::new(), "b".to_owned()])
+        );
+    }
+
+    #[test]
+    fn decodes_percent_encoded_characters() {
+        for (reference, name) in [
+            ("#/brand%20x", "brand x"),
+            ("#/brand x", "brand x"),
+            ("#/caf%C3%a9", "café"),
+            ("#/c%25d", "c%d"),
+            // The escapes of the pointer are read after that.
+            ("#/a%7E1b", "a/b"),
+            // These are not codes.
+            ("#/50%", "50%"),
+            ("#/50%-é", "50%-é"),
+            ("#/%+1", "%+1"),
+            ("#/%FF", "%FF"),
+        ] {
+            assert_eq!(segments(reference), Ok(vec![name.to_owned()]));
+        }
+
+        assert_eq!(
+            segments("#%2Fa%2Fb"),
+            Ok(vec!["a".to_owned(), "b".to_owned()])
         );
     }
 

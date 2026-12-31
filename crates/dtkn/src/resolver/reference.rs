@@ -1,6 +1,7 @@
 //! References in a resolver document: what they point to, what the
 //! specification forbids, and the keys written beside them.
 
+use std::borrow::Cow;
 use std::collections::BTreeSet;
 
 use serde_json::Value as Json;
@@ -36,7 +37,7 @@ pub(super) fn reference<'a>(
 /// `None` if it is empty.
 pub(super) fn fragment(after: &str, target: &str, at: &str) -> Result<Option<String>, Error> {
     pointer::fragment(after, target)
-        .map(|pointer| pointer.map(str::to_owned))
+        .map(|pointer| pointer.map(Cow::into_owned))
         .map_err(|error| Error::new(at, error))
 }
 
@@ -98,7 +99,7 @@ pub(super) fn refers_to_one_of(item: &Json, pointers: &BTreeSet<String>) -> bool
         .filter(|object| object.len() == 1)
         .and_then(|object| object.get("$ref"))
         .and_then(Json::as_str)
-        .is_some_and(|target| pointers.contains(target))
+        .is_some_and(|target| pointers.contains(&*pointer::decode(target)))
 }
 
 #[cfg(test)]

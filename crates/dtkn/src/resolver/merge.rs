@@ -14,6 +14,14 @@ use crate::path::{child, names};
 use crate::pointer::split;
 use crate::position::{Position, Positions};
 
+/// The most times that the sets and contexts of one combination can refer to a
+/// set. A real design system does this a few dozen times.
+///
+/// Without a limit, a small document could have a huge amount of work in it. If
+/// each set refers to the one before twice, every level doubles the number of
+/// files to load.
+const MAX_SETS: usize = 1000;
+
 impl Resolver {
     /// Merge the sources, including those of the sets they refer to.
     /// [`Resolver::parse`] has already checked that these form no cycle.
@@ -61,8 +69,25 @@ impl Resolver {
                     record(&mut merged.written, "", tokens, origin);
                     merged.add(tokens.clone(), overrides);
                 }
-                // `parse` has checked that the set exists.
-                Source::Set(name) => self.merge(&self.sets[name], load, merged)?,
+                Source::Set(name) => {
+                    merged.sets += 1;
+
+                    if merged.sets > MAX_SETS {
+                        let error = Error::new(
+                            &format!("sets.{name}"),
+                            format!(
+                                "sources refer to sets more than {MAX_SETS} times in one combination"
+                            ),
+                        );
+
+                        return Err(
+                            error.place_in(&self.text, |path| path.splitn(2, '.').collect())
+                        );
+                    }
+
+                    // `parse` has checked that the set exists.
+                    self.merge(&self.sets[name], load, merged)?;
+                }
             }
         }
 
@@ -78,6 +103,9 @@ pub(super) struct Merged {
 
     /// The files, in the order merged.
     pub(super) files: Vec<Loaded>,
+
+    /// How many references to sets have been followed.
+    sets: usize,
 
     /// Where the tokens written in the resolver document are, in the order
     /// merged.
@@ -441,6 +469,64 @@ mod tests {
 
         assert_eq!(lines(&error), ["gone.json: cannot be loaded: no such file"]);
         assert_eq!((problem.file(), problem.path()), (Some("gone.json"), ""));
+    }
+
+    /// Each set refers to the one before twice, so without a limit the first
+    /// would be merged 2^40 times.
+    #[test]
+    fn stops_at_sets_that_double_at_every_level() {
+        let mut document = json!({
+            "version": "2025.10",
+            "sets": { "s0": { "sources": [{ "$ref": "base.json" }] } },
+            "resolutionOrder": [{ "$ref": "#/sets/s40" }],
+        });
+
+        for level in 1..=40 {
+            let before = json!({ "$ref": format!("#/sets/s{}", level - 1) });
+
+            document["sets"][format!("s{level}")] = json!({ "sources": [before, before] });
+        }
+
+        let mut load = files(&[("base.json", json!({ "gap": number(1.0) }))]);
+        let mut loaded = 0;
+
+        let error = resolver(&document)
+            .resolve(&[], |path: &str| {
+                loaded += 1;
+                load(path)
+            })
+            .expect_err("the sets are followed too often");
+
+        let problem = &error.problems()[0];
+
+        assert_eq!(error.problems().len(), 1);
+        assert!(problem.path().starts_with("sets.s"), "{error}");
+        assert!(problem.position().is_some());
+
+        assert_eq!(
+            problem.message(),
+            "sources refer to sets more than 1000 times in one combination"
+        );
+
+        assert!(loaded < 1000);
+    }
+
+    #[test]
+    fn decodes_pointers_but_not_file_names() {
+        let spaced = resolver(&json!({
+            "version": "2025.10",
+            "sets": {
+                "my set": { "sources": [{ "$ref": "a%20b.json#/my%20tokens" }] },
+                "both": { "sources": [{ "$ref": "#/sets/my%20set" }] },
+            },
+            "resolutionOrder": [{ "$ref": "#/sets/both" }],
+        }));
+
+        let load = files(&[("a%20b.json", json!({ "my tokens": { "gap": number(4.0) } }))]);
+
+        let merged = spaced.resolve(&[], load).expect("resolves");
+
+        assert_eq!(value(&merged, "gap"), &Value::Number(4.0));
     }
 
     #[test]

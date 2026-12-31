@@ -26,6 +26,14 @@ example in the specification show the shorter form, but its text and the
 conformance suite use the longer one. The error message tells you to add
 `/$value`.
 
+**A `$ref` inside a value has nothing beside it.** The specification doesn't say
+what other keys there would mean, so
+`{ "$ref": "#/colors/blue/$value", "alpha": 0.5 }` is an error.
+
+**A `$ref` can be percent-encoded after the `#`.** `#/brand%20x/$value` and
+`#/brand x/$value` both find a token named `brand x`. The name of a file, before
+the `#`, is used as you write it.
+
 **An extending group's `$type` applies to the tokens it inherits.** If a group
 uses `$extends` and has its own `$type`, inherited tokens without a type get
 that one. If a token's value doesn't fit the type, dtkn reports an error.
@@ -82,6 +90,10 @@ must start with `/`.
 **`$defs` can hold tokens for sources to use**, such as
 `{ "$ref": "#/$defs/brand" }`. The specification leaves the use of `$defs` to
 each tool.
+
+**There is a limit on how often sets are used.** In one combination of contexts,
+sources can refer to sets at most 1,000 times. The sets in `resolutionOrder`
+don't count.
 
 **Comments are not supported.** The specification allows resolver documents to
 be written in JSONC or JSON5, but dtkn reads only JSON.

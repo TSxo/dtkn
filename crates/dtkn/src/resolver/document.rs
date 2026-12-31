@@ -175,6 +175,7 @@ impl Resolver {
     ///   inputs
     /// - a modifier has no input and no default
     /// - a file can't be loaded, or isn't a JSON object
+    /// - sources refer to sets more than 1,000 times
     /// - the combined document has a problem that [`parse`](crate::parse())
     ///   would report
     pub fn resolve<F, E>(&self, inputs: &[(&str, &str)], load: F) -> Result<Group, Error>
